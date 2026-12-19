@@ -8,7 +8,7 @@
 <button class="house" style="--photo:url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=85')" data-house="0"><div><h3>البيت العصري</h3><p>صالون مفتوح · مطبخ جزيرة · جناح نوم · مكتب · شرفة</p><span class="choose">اختيار البيت</span></div></button>
 <button class="house" style="--photo:url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85')" data-house="1"><div><h3>بيت العائلة</h3><p>صالون عائلي · مطبخ واسع · غرف أطفال · نوم رئيسية · مخزن</p><span class="choose">اختيار البيت</span></div></button>
 <button class="house" style="--photo:url('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1400&q=85')" data-house="2"><div><h3>البيت الريفي</h3><p>غرفة مدفأة · مطبخ خشبي · علّية · نوم · غرفة شتوية</p><span class="choose">اختيار البيت</span></div></button>
-</div><div class="notice section">ملاحظة: هذه نسخة تأسيسية للخرائط التفاعلية. أماكن الضغط موزعة كطبقات فوق صور الغرف، وسيجري ضبط مواضعها بدقة مع اعتماد الصور النهائية.</div></section>
+</div><div class="notice section">ملاحظة: هذه نسخة تأسيسية للخرائط التفاعلية. لكل غرفة صورة مستقلة، وفوقها مناطق تفاعلية لتفتيش قطع الأثاث وفتح أماكن الاختباء.</div></section>
 <section id="game" class="hidden"><div class="bar"><div><div id="houseTitle" style="font-weight:850"></div><div class="status" id="roleText"></div></div><div class="bar" style="gap:8px"><span class="timer" id="clock">00:40</span><div class="progress"><span id="timebar"></span></div><span class="pill" id="tries">40 ثانية</span></div></div>
 <div class="roomnav" id="roomnav"></div><div class="roomInfo" id="roomInfo"></div><div class="scene" id="scene"><img id="sceneImg" alt="صورة الغرفة"><div class="sceneLabel" id="sceneLabel"></div></div>
 <div class="bar" style="margin-top:14px"><div class="status" id="instruction">اضغط على الأثاث لتفتيشه.</div><button class="btn" id="backBtn">اختيار بيت آخر</button></div>
@@ -77,27 +77,27 @@ const homes=[
 ]}
 ]},
 {name:'البيت الريفي',rooms:[
-{id:'lounge',title:'غرفة المدفأة',desc:'مدفأة حجرية وأريكة وخزانة خشب',photo:img('1600607687920-4e2a09cf159d'),objects:[
+{id:'lounge',title:'غرفة المدفأة',desc:'مدفأة حجرية وأريكة وخزانة خشب',photo:img('1616486338812-3dadae4b4ace'),objects:[
 {id:'sofa',name:'الأريكة الريفية',x:35,y:67,w:38,h:35,action:'افحص خلف الأريكة وتحتها',spots:['خلف الأريكة','تحت الأريكة','بين الوسائد']},
 {id:'fireplace',name:'المدفأة',x:78,y:50,w:28,h:56,action:'تفحّص جانبي المدفأة ورفها',spots:['بجانب المدفأة','خلف رف المدفأة']},
 {id:'cabinet',name:'الخزانة الخشبية',x:13,y:50,w:21,h:60,action:'افتح الخزانة',spots:['داخل الخزانة','في الدرج السفلي']}
 ]},
-{id:'countryKitchen',title:'المطبخ الخشبي',desc:'خزائن خشب ورفوف وأدوات طبخ',photo:img('1600566753086-00f18fb6b3ea'),objects:[
+{id:'countryKitchen',title:'المطبخ الخشبي',desc:'خزائن خشب ورفوف وأدوات طبخ',photo:img('1618221195710-dd6b41faaea6'),objects:[
 {id:'fridge',name:'البراد',x:15,y:50,w:21,h:68,action:'افتح البراد',spots:['داخل البراد','خلف باب البراد']},
 {id:'cupboard',name:'خزائن الخشب',x:59,y:39,w:42,h:40,action:'افتح أبواب الخزائن',spots:['داخل الخزانة','تحت حوض الجلي','بين أواني الطبخ']},
 {id:'table',name:'طاولة الطعام',x:71,y:75,w:34,h:28,action:'افحص أسفل الطاولة',spots:['تحت طاولة الطعام','خلف الكراسي']}
 ]},
-{id:'attic',title:'العلّية',desc:'صناديق قديمة وحقائب وأغراض مخزنة',photo:img('1600566753376-12c8ab7fb75b'),objects:[
+{id:'attic',title:'العلّية',desc:'صناديق قديمة وحقائب وأغراض مخزنة',photo:img('1615874694520-474822394e73'),objects:[
 {id:'trunks',name:'الصناديق القديمة',x:37,y:72,w:39,h:35,action:'افتح الصناديق',spots:['داخل الصندوق الخشبي','خلف الصناديق']},
 {id:'trunk',name:'الصندوق الكبير',x:78,y:73,w:28,h:33,action:'افتح الصندوق الكبير',spots:['داخل الصندوق الكبير']},
 {id:'shelves',name:'الرفوف',x:82,y:40,w:20,h:60,action:'فتّش الرفوف',spots:['بين الحقائب','خلف الأغراض']}
 ]},
-{id:'countryBed',title:'غرفة النوم الريفية',desc:'سرير خشبي وخزانة وستائر ثقيلة',photo:img('1600607687939-ce8a6c25118c'),objects:[
+{id:'countryBed',title:'غرفة النوم الريفية',desc:'سرير خشبي وخزانة وستائر ثقيلة',photo:img('1617104678098-de229db51175'),objects:[
 {id:'bed',name:'السرير الخشبي',x:49,y:68,w:44,h:39,action:'افحص تحت السرير وخلف اللوح',spots:['تحت السرير','خلف لوح السرير','بين الغطاء والمرتبة']},
 {id:'wardrobe',name:'الخزانة الخشبية',x:84,y:47,w:22,h:67,action:'افتح الخزانة',spots:['داخل الخزانة','خلف الملابس']},
 {id:'curtain',name:'الستائر الثقيلة',x:11,y:43,w:17,h:64,action:'افحص خلف الستائر',spots:['خلف الستارة','بين الستارة والجدار']}
 ]},
-{id:'sunroom',title:'الغرفة الشتوية',desc:'نباتات ومقعد زجاجي وطاولة صغيرة',photo:img('1600566753190-17f0baa2a6c3'),objects:[
+{id:'sunroom',title:'الغرفة الشتوية',desc:'نباتات ومقعد زجاجي وطاولة صغيرة',photo:img('1600607688123-8e7f2e7c7b9b'),objects:[
 {id:'plants',name:'النباتات',x:81,y:62,w:28,h:47,action:'افحص بين النباتات والأحواض',spots:['خلف أحواض النباتات','بين الأصص']},
 {id:'seat',name:'المقعد',x:42,y:70,w:35,h:33,action:'افحص المقعد',spots:['تحت المقعد','خلف ظهر المقعد']},
 {id:'cabinet',name:'خزانة الحديقة',x:14,y:48,w:21,h:62,action:'افتح خزانة الحديقة',spots:['داخل خزانة الحديقة']}
