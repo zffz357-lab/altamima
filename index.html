@@ -97,7 +97,7 @@ async function enterRoom(code="",isCreate=false,isRestore=false){
   if(attempt!==roomAttempt)return;
   if(result.error)throw result.error;
   const data=result.data;if(data.error)throw new Error(data.error);
-  roomCode=data.code;roomId=data.room_id;playerId=data.player_id;slot=data.slot;try{const saved=localStorage.getItem("campaign-main")||localStorage.getItem("campaign-"+roomCode);if(saved)campaign=JSON.parse(saved)}catch{}
+  roomCode=data.code;roomId=data.room_id;playerId=data.player_id;slot=data.slot;try{const v=localStorage.getItem("campaign-version");if(v!=="deduction-2026-01"){for(const k of ["campaign-main","checkpoint-main","campaign-"+roomCode,"checkpoint-"+roomCode])localStorage.removeItem(k);for(let i=1;i<=20;i++){localStorage.removeItem("campaign-"+i);localStorage.removeItem("checkpoint-"+i)}localStorage.setItem("campaign-version","deduction-2026-01");campaign={level:1,step:0,solved:[],notes:[],items:[],prank:0};progress={runes:[],gate:false};}const saved=localStorage.getItem("campaign-main")||localStorage.getItem("campaign-"+roomCode);if(saved)campaign=JSON.parse(saved)}catch{}
   sessionStorage.setItem("mpid",playerId);sessionStorage.setItem("mpcode",roomCode);try{localStorage.setItem("mpid",playerId);localStorage.setItem("mpcode",roomCode);localStorage.setItem("mpname",playerName)}catch{}
   me.x=slot===1?790:1040;me.y=slot===1?660:740;me.targetX=me.x;me.targetY=me.y;restoreCheckpoint(false);
   $("roomTag").textContent=roomCode;
