@@ -1,232 +1,50 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#111318"><title>الطميمة — بناء تجريبي</title>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#11131a"><title>الطميمة | لعبة الاختباء</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101114;color:#fff;font-family:Cairo,system-ui,sans-serif;touch-action:none}
-#world{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
-.hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:14px}
-.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.glass{background:#101114bd;border:1px solid #ffffff27;backdrop-filter:blur(14px);border-radius:16px;box-shadow:0 8px 26px #0005;padding:8px 15px}.brand{font-size:21px;font-weight:800}.sub{font-size:11px;color:#ddd}.timer{font-size:25px;font-weight:800;direction:ltr;min-width:130px;text-align:center}.search{font-size:12px;text-align:center}.search b{font-size:20px;display:block}.bottom{display:flex;align-items:end;justify-content:space-between;gap:12px}.hint{font-size:12px;color:#f6e5c4;max-width:230px}.energy{width:min(38vw,340px);height:12px;background:#16181d;border:1px solid #ffffff88;border-radius:20px;overflow:hidden;direction:ltr}.energy i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4fc76a,#a4ef75);transition:width .15s}.controls{position:fixed;inset:0;pointer-events:none}.joystick{position:absolute;bottom:26px;left:25px;width:138px;height:138px;border:2px solid #ffffff77;border-radius:50%;background:#15171b88;pointer-events:auto;touch-action:none}.stick{position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);border-radius:50%;background:#d8d8d8aa;border:2px solid #fff9;box-shadow:0 4px 12px #0008}.actions{position:absolute;right:18px;bottom:24px;display:grid;gap:9px;pointer-events:auto}.act{width:65px;height:65px;border-radius:50%;border:1px solid #ffffff88;background:#17191dc9;color:white;font:700 11px Cairo;display:grid;place-items:center;box-shadow:0 5px 18px #0007}.act span{font-size:23px;line-height:1}.pause{pointer-events:auto;border:1px solid #ffffff66;border-radius:50%;width:48px;height:48px;background:#17191dcc;color:white;font-size:20px}.overlay{position:fixed;inset:0;display:grid;place-items:center;background:#08090bc9;backdrop-filter:blur(8px);z-index:5;padding:20px}.panel{width:min(440px,100%);background:linear-gradient(145deg,#29251f,#121418);border:1px solid #c9a96b66;border-radius:24px;padding:26px;text-align:center;box-shadow:0 24px 80px #000b}.panel h1{color:#e8c98e;margin:0 0 8px;font-size:36px}.panel p{color:#d2cec5;font-size:13px;line-height:2}.primary{border:0;border-radius:14px;background:linear-gradient(110deg,#c59b56,#f1d59d);color:#17130d;padding:12px 30px;font:800 15px Cairo;margin-top:12px}.status{font-size:10px;color:#a89c87;margin-top:18px}.hidden{display:none!important}@media(max-width:700px){.glass{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 4px 12px #0004}.hud{padding:9px}.brand{font-size:16px}.glass{padding:7px 10px}.timer{font-size:20px;min-width:92px}.joystick{width:116px;height:116px;left:14px;bottom:17px}.stick{width:48px;height:48px}.actions{right:12px;bottom:15px;gap:7px}.act{width:56px;height:56px}.bottom{padding-bottom:2px}.hint{font-size:10px;max-width:150px}}
-</style>
-</head>
-<body>
-<div id="world"></div>
-<div class="hud"><div class="top"><div style="display:flex;gap:8px;align-items:flex-start"><button class="pause" id="pause">Ⅱ</button><div class="glass"><div class="brand">الطميمة</div><div class="sub">لعبة المطاردة والاختباء</div></div></div><div class="glass timer" id="timer">04:32</div><div class="glass search">البحث عن اللاعبين<b id="players">0 / 1</b></div></div><div class="bottom"><div class="glass hint" id="hint">استكشف القصر وابحث عن مكان مناسب للاختباء ✨</div><div class="energy"><i id="energy"></i></div></div></div>
-<div class="controls"><div class="joystick" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="run"><span>➤</span>ركض</button><button class="act" id="hide"><span>◉</span>اختباء</button><button class="act" id="jump"><span>↟</span>قفز</button><button class="act" id="camera"><span>⟳</span>كاميرا</button></div></div>
-<div class="overlay" id="intro"><div class="panel"><h1>الطميمة</h1><p>بدأنا تأسيس نسخة جديدة مستقلة. هذه أول طبقة تشغيلية: مشهد ثلاثي الأبعاد، تحكم لمس ولوحة مفاتيح، مؤقت وطاقة وحالة اختباء. الشخصيات البشرية الواقعية والهيكل العظمي المفصّل مرحلة أصول مستقلة، ولن نستبدلها بأشكال بدائية وندّعي أنها جاهزة.</p><button class="primary" id="start">ابدأ التجربة</button><div class="status">مرحلة التطوير 01 · تأسيس عالم اللعب والتحكم</div></div></div>
+:root{--bg:#11131a;--panel:#1b1e29;--gold:#e8bd72;--muted:#a9adba;--line:#343847}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#34303a,#11131a 55%);color:#f8f4ec;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}button{font:inherit;cursor:pointer;border:0;color:inherit}.app{max-width:1100px;margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.brand{font-weight:900;font-size:25px;letter-spacing:.3px}.brand span{color:var(--gold)}.sub{font-size:12px;color:var(--muted)}.pill{border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:var(--muted);font-size:12px}.hero{padding:18px 0 20px}.hero h1{font-size:clamp(25px,5vw,42px);margin:0 0 8px}.hero p{color:var(--muted);margin:0;line-height:1.8}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.house{position:relative;overflow:hidden;border:1px solid #3c3b42;border-radius:20px;min-height:245px;background:#28242a;display:flex;align-items:end;text-align:right;padding:16px;isolation:isolate}.house:before{content:"";position:absolute;inset:0;background-image:var(--photo);background-size:cover;background-position:center;z-index:-2;transition:transform .5s}.house:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,9,13,.95),rgba(8,9,13,.05) 80%);z-index:-1}.house:hover:before{transform:scale(1.05)}.house h3{margin:0 0 5px;font-size:20px}.house p{margin:0;color:#d4d0ca;font-size:12px}.house .choose{margin-top:12px;background:var(--gold);color:#211a12;border-radius:12px;padding:9px 14px;font-weight:800}.section{margin:22px 0}.hidden{display:none!important}.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0}.btn{background:#292d3a;border:1px solid var(--line);border-radius:12px;padding:10px 14px}.btn.primary{background:var(--gold);color:#211a12;font-weight:800}.btn:disabled{opacity:.4}.roomnav{display:flex;gap:8px;overflow:auto;padding:4px 0 12px}.roomnav button{white-space:nowrap}.roomnav .active{border-color:var(--gold);color:var(--gold)}.scene{position:relative;overflow:hidden;border:1px solid #45434a;border-radius:18px;background:#222;min-height:300px;aspect-ratio:16/9}.scene img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}.scene:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent);pointer-events:none}.hotspot{position:absolute;z-index:2;border:2px solid rgba(255,221,158,.0);background:rgba(255,221,158,.0);border-radius:12px;min-width:52px;min-height:44px;transform:translate(-50%,-50%);transition:.15s}.hotspot:focus,.hotspot:hover{border-color:#f6d69d;background:rgba(255,221,158,.15);outline:none}.hintlabel{position:absolute;z-index:3;bottom:12px;right:14px;color:#fff;text-shadow:0 2px 6px #000;font-weight:700;pointer-events:none}.hud{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.timer{font-size:22px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:10;display:grid;place-items:center;padding:18px}.modalbox{background:#1b1e29;border:1px solid #4b4b55;border-radius:18px;padding:20px;width:min(440px,100%);box-shadow:0 20px 70px #0008}.modalbox h3{margin:0 0 8px}.modalbox p{color:var(--muted);line-height:1.7}.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.choices button{background:#282d3a;border:1px solid var(--line);padding:12px;border-radius:12px}.status{color:var(--muted);font-size:13px}.notice{border:1px solid #66553b;background:#2c261d;color:#f2d8a8;border-radius:12px;padding:12px;line-height:1.7}.footer{color:#777d8c;text-align:center;padding:24px;font-size:11px}@media(max-width:600px){.app{padding:12px}.scene{aspect-ratio:4/3;min-height:250px}.house{min-height:205px}.brand{font-size:22px}}
+</style></head><body><main class="app">
+<header class="top"><div><div class="brand">لعبة <span>الطميمة</span></div><div class="sub">اختبئ بذكاء… واكتشف المكان</div></div><div class="pill" id="phaseTag">اختيار البيت</div></header>
+<section id="home">
+<div class="hero"><h1>اختاروا بيت الجولة</h1><p>كل بيت بخريطة مختلفة وغرف مليانة أثاث وزوايا للاختباء. اختاروا الخريطة وابدؤوا التحدي.</p></div>
+<div class="grid" id="houses">
+<button class="house" style="--photo:url('https://images.unsplash.com/photo-1721613884117-e805718307e9?auto=format&fit=crop&w=1800&q=85')" data-house="0"><div><h3>البيت العصري</h3><p>صالون مفتوح · مطبخ · غرف نوم · شرفة</p><span class="choose">اختيار البيت</span></div></button>
+<button class="house" style="--photo:url('https://images.unsplash.com/photo-1722606491515-17a56c60fbf1?auto=format&fit=crop&w=1800&q=85')" data-house="1"><div><h3>بيت العائلة</h3><p>غرف متعددة · ممرات · مخزن · حمام</p><span class="choose">اختيار البيت</span></div></button>
+<button class="house" style="--photo:url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85')" data-house="2"><div><h3>البيت الريفي</h3><p>صالون واسع · مطبخ خشبي · علّية · حديقة</p><span class="choose">اختيار البيت</span></div></button>
+</div><div class="notice section">نسخة تأسيسية: الصور الحالية صور داخلية مرجعية، ومناطق الضغط قابلة للتوسيع لتصبح نقاط اختباء تفصيلية خاصة بكل خريطة.</div>
+</section>
+<section id="game" class="hidden">
+<div class="bar"><div><div id="houseTitle" style="font-weight:800"></div><div class="status" id="roleText">مرحلة الاختباء</div></div><div class="hud"><span class="timer" id="clock">00:40</span><span class="pill" id="tries">3 محاولات</span></div></div>
+<div class="roomnav" id="roomnav"></div>
+<div class="scene" id="scene"><img id="sceneImg" alt="صورة الغرفة"><div class="hintlabel" id="sceneLabel"></div></div>
+<div class="bar"><div class="status" id="instruction">تنقّل بين الغرف واختر مكان اختبائك.</div><button class="btn" id="backBtn">تغيير البيت</button></div>
+<div class="bar" id="actionbar"><button class="btn primary" id="confirmHide">تأكيد مكان الاختباء</button><button class="btn primary hidden" id="finishGuess">تأكيد التخمين</button></div>
+<div class="notice hidden" id="clueBox"></div>
+</section>
+<div class="modal hidden" id="modal"><div class="modalbox"><h3 id="modalTitle"></h3><p id="modalText"></p><div id="modalActions"></div></div></div>
+<div class="footer">الطميمة · لعبة صور تفاعلية</div></main>
 <script>
-/* Start control is owned by this classic script, not by the module. */
-(()=>{const b=document.getElementById('start'),s=document.querySelector('.status');if(!b||!s)return;let timer=null;const fail=msg=>{s.textContent='تعذّر تشغيل اللعبة: '+msg;b.disabled=false;b.textContent='إعادة المحاولة';b.onclick=()=>location.reload()};window.addEventListener('error',e=>fail(e.message||'خطأ JavaScript'));window.addEventListener('unhandledrejection',e=>fail(String(e.reason||'فشل تحميل مورد')));b.addEventListener('click',()=>{if(window.__tamimaReady&&typeof window.__tamimaStartGame==='function'){window.__tamimaStartGame();return}b.disabled=true;b.textContent='جارٍ تحميل اللعبة...';s.textContent='عم نجهّز محرك اللعبة...';clearTimeout(timer);timer=setTimeout(()=>{if(!window.__tamimaReady)fail('لم يكتمل تحميل محرك 3D. جرّب إعادة التحميل أو اتصالاً آخر.')},15000)});})();
-</script>
-<script type="module">
-let THREE;try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js')}catch(firstError){try{THREE=await import('https://esm.sh/three@0.161.0')}catch(secondError){try{THREE=await import('https://unpkg.com/three@0.161.0/build/three.module.js')}catch(thirdError){const status=document.querySelector('.status');const start=document.querySelector('#start');if(status)status.textContent='تعذّر الاتصال بمصادر محرك 3D. تحقق من الإنترنت أو جرّب شبكة أخرى.';if(start){start.disabled=false;start.textContent='إعادة المحاولة';start.onclick=()=>location.reload()}throw thirdError}}}
-const host=document.querySelector('#world');const scene=new THREE.Scene();scene.background=new THREE.Color(0x9b8e7b);scene.fog=new THREE.Fog(0x9b8e7b,24,75);
-const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,120);
-const isMobile=matchMedia('(max-width: 700px)').matches;const cores=navigator.hardwareConcurrency||4;const memory=navigator.deviceMemory||4;const screenLoad=innerWidth*innerHeight;const lowDevice=memory<=3||cores<=4||(isMobile&&screenLoad>1500000);const midDevice=!lowDevice&&(memory<=6||cores<=6||isMobile);let quality=lowDevice?'low':midDevice?'medium':'high';let pixelCap=quality==='low'?0.68:quality==='medium'?0.9:1.35;let renderer;try{renderer=new THREE.WebGLRenderer({antialias:quality==='high',powerPreference:'high-performance',stencil:false,depth:true})}catch(webglError){const status=document.querySelector('.status'),start=document.querySelector('#start');if(status)status.textContent='هذا الجهاز أو المتصفح لم يتمكن من تشغيل WebGL. جرّب متصفحاً أحدث أو فعّل تسريع الرسوميات.';if(start){start.disabled=false;start.textContent='إعادة المحاولة';start.onclick=()=>location.reload()}throw webglError}renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=quality==='high'&&!isMobile;renderer.shadowMap.type=THREE.BasicShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.info.autoReset=true;host.appendChild(renderer.domElement);let fpsSamples=0,fpsTime=0,adaptiveClock=0;let currentPixelCap=pixelCap;const renderInterval=isMobile?1000/30:(quality==='medium'?1000/40:1000/60);let lastRender=0,introDrawn=false;
-scene.add(new THREE.HemisphereLight(0xffe8c8,0x514b45,2.0));const sun=new THREE.DirectionalLight(0xffdfb1,3.2);sun.position.set(-8,14,7);sun.castShadow=!isMobile;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-22;sun.shadow.camera.right=22;sun.shadow.camera.top=22;sun.shadow.camera.bottom=-22;sun.shadow.bias=-0.0004;scene.add(sun);
-const mats={floor:new THREE.MeshStandardMaterial({color:0x9d8b76,roughness:.25,metalness:.12}),wall:new THREE.MeshStandardMaterial({color:0xe1d5c2,roughness:.82}),wood:new THREE.MeshStandardMaterial({color:0x49301e,roughness:.48}),gold:new THREE.MeshStandardMaterial({color:0xb28a4f,metalness:.7,roughness:.28}),dark:new THREE.MeshStandardMaterial({color:0x292a2b,roughness:.55}),rug:new THREE.MeshStandardMaterial({color:0x51453e,roughness:1})};
-function box(w,h,d,x,y,z,mat,shadow=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m}
-box(34,.35,28,0,-.2,0,mats.floor);box(34,7,.35,0,3.3,-14,mats.wall);box(34,7,.35,0,3.3,14,mats.wall);box(.35,7,28,-17,3.3,0,mats.wall);box(.35,7,28,17,3.3,0,mats.wall);
-for(let x=-14;x<=14;x+=7){box(.42,6,.55,x,3,-13.7,mats.gold);box(.42,6,.55,x,3,13.7,mats.gold);box(.55,6,.42,x<0?-16.6:16.6,3,x,mats.gold)}
-// marble floor inlays and a long central runner
-for(let x=-15;x<=15;x+=3)box(.035,.012,27,x,.0,0,mats.gold,false);
-box(8,.035,17,0,.02,0,mats.rug,false);
-for(let z=-7;z<=7;z+=1.2){box(7.7,.018,.025,0,.045,z,mats.gold,false)}
-// reception furniture and architectural details
-box(5,.75,1.4,-9,.45,-7,mats.wood);box(5,.12,1.4,-9,.88,-7,mats.gold);
-for(let x of [-11,-9,-7]){const leg=box(.16,.42,.16,x,.2,-6.45,mats.dark);leg.castShadow=true}
-box(2.4,1.5,.18,-9,2.2,-13.72,mats.dark);box(2.2,1.28,.04,-9,2.2,-13.6,new THREE.MeshStandardMaterial({color:0x182b3a,emissive:0x101d2c,emissiveIntensity:.7}));
-for(let x of [-5,5,12]){box(2.4,.8,1.1,x,.45,-8,mats.wood);box(2.5,.12,1.15,x,.9,-8,mats.gold);box(.18,.7,.18,x-1,.35,-7.55,mats.dark);box(.18,.7,.18,x+1,.35,-7.55,mats.dark)}
-// dining zone
-for(let x of [6,11])for(let z of [1,7]){box(2.5,.16,1.4,x,1,z,mats.wood);for(let dx of [-.9,.9])for(let dz of [-.45,.45])box(.12,.9,.12,x+dx,.45,z+dz,mats.dark);for(let dx of [-1.8,1.8]){box(.75,1,.75,x+dx,.55,z,mats.wood);box(.75,.12,.12,x+dx,1.12,z-.3,mats.gold)}}
-for(let x of [-13,-3,4,14]){const g=new THREE.Group();const pot=new THREE.Mesh(new THREE.CylinderGeometry(.35,.28,.6,24),mats.wood);pot.position.y=.3;g.add(pot);for(let i=0;i<8;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.16,2.2,8),new THREE.MeshStandardMaterial({color:0x31543b,roughness:.8}));leaf.position.set(Math.sin(i*Math.PI/4)*.35,1.55,Math.cos(i*Math.PI/4)*.35);leaf.rotation.z=Math.sin(i)*.22;g.add(leaf)}g.position.set(x,0,x%2?10:-10);scene.add(g)}
-// staircase impression along the far right wall
-for(let i=0;i<12;i++){const step=box(3.2,.22,.85,14.7,.15+i*.23,-8+i*.85,mats.wood);step.rotation.y=-.12}
-for(let y=0;y<5;y++){box(.08,1.2,.08,13.2,1.3+y*1.1,-8+y*1.6,mats.gold)}
-// richer palace detailing: cornices, wall panels, window recesses and warm ceiling fixtures
-const trimMat=new THREE.MeshStandardMaterial({color:0xc2a16d,metalness:.48,roughness:.42});
-for(const y of [.42,6.35]){
- box(33.4,.12,.18,0,y,-13.72,trimMat,false);box(33.4,.12,.18,0,y,13.72,trimMat,false);
- box(.18,.12,27.4,-16.72,y,0,trimMat,false);box(.18,.12,27.4,16.72,y,0,trimMat,false);
-}
-for(const z of [-9,-3,3,9]){
- box(.12,3.8,.12,-16.72,2.1,z,trimMat,false);box(.12,3.8,.12,16.72,2.1,z,trimMat,false);
- box(.12,.12,2.4,-16.72,4.0,z,trimMat,false);box(.12,.12,2.4,16.72,4.0,z,trimMat,false);
-}
-// ceiling lights
-const lampMat=new THREE.MeshBasicMaterial({color:0xffe4b6});const lampGeo=new THREE.BoxGeometry(1.2,.08,.65);for(let x=-12;x<=12;x+=6)for(let z=-9;z<=9;z+=6){const lamp=new THREE.Mesh(lampGeo,lampMat);lamp.position.set(x,6.65,z);scene.add(lamp)}
-// A small number of warm practical lights add depth without overwhelming mobile GPUs.
-if(quality!=='low')for(const [x,z] of [[-9,-6],[3,-6],[-9,6],[9,6]]){const glow=new THREE.PointLight(0xffc987,quality==='high'?1.0:.55,11,2);glow.position.set(x,5.9,z);scene.add(glow)}
-
-/* Character rigs: articulated hierarchical bones, custom proportions, skin, fabric and facial details. */
-const skinMat=new THREE.MeshStandardMaterial({color:0xc58f70,roughness:.72});
-const skinLight=new THREE.MeshStandardMaterial({color:0xd9aa8e,roughness:.68});
-const blackFabric=new THREE.MeshStandardMaterial({color:0x15171b,roughness:.94});
-const blackSeam=new THREE.MeshStandardMaterial({color:0x292b30,roughness:.9});
-const pinkFabric=new THREE.MeshStandardMaterial({color:0xc98e98,roughness:.88});
-const pinkLight=new THREE.MeshStandardMaterial({color:0xe5b5bc,roughness:.9});
-const whiteFabric=new THREE.MeshStandardMaterial({color:0xe9e4dc,roughness:.92});
-const shoeMat=new THREE.MeshStandardMaterial({color:0xe6e1d8,roughness:.75});
-const eyeMat=new THREE.MeshStandardMaterial({color:0x211713,roughness:.28});
-const whiteEye=new THREE.MeshStandardMaterial({color:0xf4eee7,roughness:.3});
-const goldTrim=new THREE.MeshStandardMaterial({color:0xb89b70,metalness:.25,roughness:.5});
-function makeAvatar(kind){
- const root=new THREE.Group();scene.add(root);
- const rig=new THREE.Group();root.add(rig);
- const isF=kind==='fadi', cloth=isF?blackFabric:pinkFabric, trim=isF?blackSeam:pinkLight;
- // Named pivot hierarchy: pelvis -> legs, spine -> shoulders, neck/head -> facial features.
- const spine=new THREE.Group();spine.name='spine';spine.position.y=1.3;rig.add(spine);
- const headPivot=new THREE.Group();headPivot.name='neck_head';headPivot.position.set(0,1.95,0);rig.add(headPivot);
- function ell(parent,mat,pos,scale,seg=24){const m=new THREE.Mesh(new THREE.SphereGeometry(1,seg,Math.max(12,seg/2)),mat);const headPart=parent===rig&&pos[1]>1.8;m.position.set(pos[0],headPart?pos[1]-1.95:pos[1],pos[2]);m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;(headPart?headPivot:parent).add(m);return m}
- function capsule(parent,mat,r,len,pos){const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,6,12),mat);const headPart=parent===rig&&pos[1]>1.8;m.position.set(pos[0],headPart?pos[1]-1.95:pos[1],pos[2]);m.castShadow=true;m.receiveShadow=true;(headPart?headPivot:parent).add(m);return m}
- function bone(parent,name,len,mat,r){const pivot=new THREE.Group();pivot.name=name;parent.add(pivot);const mesh=capsule(pivot,mat,r,len,[0,-len/2,0]);return pivot}
- // feet and lower limbs on articulated hip pivots
- const pelvis=new THREE.Group();pelvis.position.y=.91;rig.add(pelvis);
- ell(pelvis,cloth,[0,0,0],[.28,.19,.19]);
- const legs=[];
- for(const side of [-1,1]){
-  const hip=new THREE.Group();hip.position.set(side*.14,-.05,0);pelvis.add(hip);
-  capsule(hip,cloth,.105,.48,[0,-.29,0]);
-  const knee=new THREE.Group();knee.position.y=-.55;hip.add(knee);
-  capsule(knee,cloth,.085,.43,[0,-.24,0]);
-  ell(knee,trim,[0,-.48,.015],[.09,.09,.095]);
-  const foot=new THREE.Group();foot.position.set(0,-.48,-.055);knee.add(foot);
-  ell(foot,shoeMat,[0,-.025,-.09],[.105,.075,.19]);
-  legs.push({hip,knee,foot});
- }
- // torso with natural tapered silhouette
- const torso=ell(spine,cloth,[0,.04,0],[isF?.34:.32,.48,.22],32);
- if(isF){
-  const hood=ell(rig,blackSeam,[0,1.94,.035],[.255,.29,.25],32);
-  ell(rig,blackFabric,[0,1.88,.18],[.25,.25,.13],24);
-  // hoodie seams and pocket
-  const pocket=box(.34,.17,.035,0,1.22,-.213,blackSeam,false);rig.add(pocket);pocket.position.set(0,1.22,-.213);
- }else{
-  // long modest dress: tailored upper body and flowing bell skirt
-  const skirtPts=[new THREE.Vector2(.17,0),new THREE.Vector2(.19,.12),new THREE.Vector2(.25,.36),new THREE.Vector2(.36,.72),new THREE.Vector2(.39,.82)];
-  const skirt=new THREE.Mesh(new THREE.LatheGeometry(skirtPts,40),pinkFabric);skirt.position.y=.44;skirt.castShadow=true;skirt.receiveShadow=true;rig.add(skirt);
-  ell(rig,pinkLight,[0,1.43,0],[.29,.35,.2],32);
-  // hijab cap and shoulder drape
-  ell(rig,whiteFabric,[0,2.0,.015],[.235,.27,.235],32);
-  const drape=ell(rig,whiteFabric,[0,1.78,.13],[.29,.38,.16],32);
-  // scarf front panel
-  const scarf=new THREE.Mesh(new THREE.ConeGeometry(.19,.48,24),whiteFabric);scarf.position.set(0,1.69,-.02);scarf.rotation.x=Math.PI;rig.add(scarf);
- }
- // neck, face and recognizable features facing forward (-Z)
- capsule(rig,skinMat,.095,.15,[0,1.79,-.015]);
- const head=ell(rig,skinMat,[0,2.08,-.035],[.205,.265,.19],32);
- ell(rig,skinLight,[0,2.015,-.193],[.155,.13,.035],24);
- for(const x of [-.075,.075]){
-  ell(rig,whiteEye,[x,2.12,-.205],[.038,.027,.016],16);
-  ell(rig,eyeMat,[x,2.12,-.22],[.015,.021,.009],12);
- }
- ell(rig,skinMat,[0,2.055,-.238],[.025,.045,.025],16);
- const mouth=ell(rig,new THREE.MeshStandardMaterial({color:0x75463f,roughness:.6}),[0,1.985,-.222],[.045,.009,.008],16);
- // facial structure: brows, ears and subtle cheek definition, kept low-poly friendly for mobile.
- const browMat=new THREE.MeshStandardMaterial({color:isF?0x292321:0x6f6259,roughness:.9});
- for(const x of [-.078,.078]){
-  const brow=ell(rig,browMat,[x,2.165,-.208],[.052,.012,.012],16);brow.rotation.z=x<0?-.12:.12;
-  ell(rig,skinMat,[x*2.35,2.075,-.02],[.035,.065,.045],16);
- }
- // Clothing details follow the character rig and remain inexpensive to render.
- if(isF){
-  for(const x of [-.055,.055]){
-   const cord=capsule(rig,blackSeam,.009,.19,[x,1.55,-.226]);cord.rotation.z=x*.7;
-  }
-  ell(rig,blackSeam,[0,1.04,-.205],[.22,.025,.018],20);
- }else{
-  for(const x of [-.13,.13]){
-   const fold=ell(rig,pinkLight,[x,1.05,.005],[.018,.42,.012],16);fold.rotation.z=x*.22;
-  }
-  // narrow scarf edge framing the face
-  const scarfEdge=ell(rig,whiteFabric,[0,1.91,-.165],[.19,.035,.025],24);
- }
- if(isF){
-  // visible short beard, lower face silhouette
-  ell(rig,new THREE.MeshStandardMaterial({color:0x292321,roughness:1}),[0,1.94,-.18],[.13,.07,.07],24);
- }
- const arms=[];
- for(const side of [-1,1]){
-  const shoulder=new THREE.Group();shoulder.name=side<0?'left_shoulder':'right_shoulder';shoulder.position.set(side*(isF?.31:.29),.35,0);spine.add(shoulder);
-  capsule(shoulder,cloth,.095,.34,[side*.015,-.22,0]);
-  const elbow=new THREE.Group();elbow.position.set(side*.02,-.43,0);shoulder.add(elbow);
-  capsule(elbow,cloth,.073,.31,[0,-.18,0]);
-  const hand=ell(elbow,skinMat,[0,-.38,-.005],[.065,.085,.055],16);
-  arms.push({shoulder,elbow});
- }
- // hair visible only on the male around the face; female hair remains covered
- if(isF){ell(rig,blackSeam,[0,2.27,.005],[.22,.13,.2],24)}
- root.userData={rig,spine,headPivot,pelvis,legs,arms,kind,phase:0,walk:0};
- return root;
-}
-const fadi=makeAvatar('fadi');fadi.position.set(0,0,8);
-const sundus=makeAvatar('sundus');sundus.position.set(5,0,1);sundus.rotation.y=Math.PI*.7;
-function animateRig(model,walk,dt,crouch=false,airborne=0,sprinting=false){
- const u=model.userData;u.phase+=dt*(walk?(sprinting?13:9):2.2);
- const swing=walk?Math.sin(u.phase)*(sprinting?.78:.58):Math.sin(u.phase)*.025;
- u.legs.forEach((l,i)=>{
-  const s=i===0?1:-1;
-  l.hip.rotation.x=s*swing+(crouch?.38:0)-(airborne*.28);
-  l.knee.rotation.x=Math.max(0,-s*swing)*(sprinting?1.05:.85)+(crouch?.18:0);
-  l.foot.rotation.x=-l.knee.rotation.x*.35-airborne*.18;
- });
- u.arms.forEach((a,i)=>{
-  const s=i===0?1:-1;
-  a.shoulder.rotation.x=-s*swing*(sprinting?.9:.72)+(crouch?.65:0)-airborne*.22;
-  a.shoulder.rotation.z=s*(crouch?.12:0);
-  a.elbow.rotation.x=-.12+Math.max(0,s*swing)*.25+(sprinting?.16:0);
- });
- const breathing=Math.sin(u.phase*.42)*.012;
- u.spine.rotation.x=(walk?Math.abs(swing)*.035:0)+(crouch?.16:0)-airborne*.08;
- u.spine.rotation.z=walk?Math.sin(u.phase*.5)*.018:0;
- u.pelvis.rotation.x=crouch?.12:airborne?.04:0;
- u.headPivot.rotation.x=(walk?Math.sin(u.phase*.5)*.018:0)+(crouch?-.12:0)-airborne*.035;
- u.headPivot.rotation.y=walk?Math.sin(u.phase*.25)*.025:0;
- u.rig.position.y=(crouch?-.18:0)+Math.abs(swing)*.025+breathing+airborne*.06;
- u.rig.rotation.z=walk?Math.sin(u.phase*.5)*.025:Math.sin(u.phase*.35)*.008;
- u.rig.rotation.x=airborne?-.035:0;
-}
-
-// Character-sized collision volumes for furniture, plants and staircase.
-const solidRects=[
- {x:-9,z:-7,hx:2.65,hz:.82},
- ...[-5,5,12].map(x=>({x,z:-8,hx:1.42,hz:.72})),
- ...[6,11].flatMap(x=>[1,7].flatMap(z=>[
-  {x,z,hx:1.35,hz:.82},
-  ...[-.9,.9].flatMap(dx=>[-.45,.45].map(dz=>({x:x+dx,z:z+dz,hx:.19,hz:.19}))),
-  ...[-1.8,1.8].map(dx=>({x:x+dx,z,hx:.43,hz:.43}))
- ])),
- ...[-13,-3,4,14].map(x=>({x,z:x%2?10:-10,hx:.48,hz:.48})),
- ...Array.from({length:12},(_,i)=>({x:14.7,z:-8+i*.85,hx:1.68,hz:.46}))
+const photoA='https://images.unsplash.com/photo-1721613884117-e805718307e9?auto=format&fit=crop&w=2200&q=88';
+const photoB='https://images.unsplash.com/photo-1722606491515-17a56c60fbf1?auto=format&fit=crop&w=2200&q=88';
+const photoC='https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2200&q=88';
+const homes=[
+{name:'البيت العصري',rooms:[['غرفة المعيشة',photoA,['خلف الكنبة','داخل مكتبة التلفاز','قرب الستارة','بين الكراسي']],['المطبخ',photoC,['داخل خزانة سفلية','جانب البراد','تحت طاولة الجزيرة','خلف باب المطبخ']],['غرفة النوم',photoB,['تحت السرير','داخل الخزانة','خلف الستارة','بين الأثاث']],['الحمام',photoC,['خلف الباب','جانب المغسلة']],['الشرفة',photoA,['خلف النبتة','قرب المقعد']]]},
+{name:'بيت العائلة',rooms:[['الصالون',photoB,['خلف الأريكة','داخل خزانة العرض','قرب الستائر','بين الطاولات']],['المطبخ',photoA,['داخل الخزانة','جانب الثلاجة','تحت الطاولة']],['غرفة نوم رئيسية',photoC,['تحت السرير','داخل الدولاب','خلف الستارة']],['غرفة الأطفال',photoB,['خلف الألعاب','داخل الخزانة','بين الأسرة']],['المخزن',photoA,['خلف الصناديق','بين الرفوف']]]},
+{name:'البيت الريفي',rooms:[['غرفة الجلوس',photoC,['خلف الأريكة','قرب المدفأة','خلف الستارة']],['المطبخ الخشبي',photoB,['داخل الخزانة','جانب البراد','تحت الطاولة']],['غرفة النوم',photoA,['تحت السرير','داخل الخزانة','خلف الباب']],['العلّية',photoC,['خلف الصناديق','بين الأغراض']],['الحديقة الشتوية',photoB,['خلف النباتات','قرب المقعد']]]}
 ];
-function collidesAt(x,z,r=.38){
- for(const b of solidRects){const px=THREE.MathUtils.clamp(x,b.x-b.hx,b.x+b.hx),pz=THREE.MathUtils.clamp(z,b.z-b.hz,b.z+b.hz);if((x-px)**2+(z-pz)**2<r*r)return true}
- return false;
-}
-function moveWithCollision(x,z,dx,dz){
- let nx=THREE.MathUtils.clamp(x+dx,-16.25,16.25),nz=THREE.MathUtils.clamp(z+dz,-13.25,13.25);
- if(!collidesAt(nx,z))x=nx;
- if(!collidesAt(x,nz))z=nz;
- return {x,z};
-}
-// third-person movement controller, intentionally asset-independent until final character rigs are installed
-const player={x:0,z:8,y:0,heading:Math.PI,energy:100,hidden:false,jumping:0,vx:0,vz:0};let yaw=0,pitch=0.32,run=false,move={x:0,y:0},active=false,elapsed=0,paused=false,third=true;let botTarget=new THREE.Vector3(5,0,1),botState='patrol',botClock=0;
-camera.position.set(0,4,14);const target=new THREE.Vector3(0,1.3,8);let last=performance.now();
-let hudClock=0;function frame(now){requestAnimationFrame(frame);if(!active){if(!introDrawn){renderer.render(scene,camera);introDrawn=true}return}const rawDt=Math.min((now-last)/1000,.1);const dt=Math.min(rawDt,.04);last=now;adaptiveClock+=rawDt;fpsSamples++;fpsTime+=rawDt;if(adaptiveClock>=2){const fps=fpsSamples/Math.max(.001,fpsTime);if(fps<38&&currentPixelCap>.65){currentPixelCap=Math.max(.65,currentPixelCap*.85);renderer.setPixelRatio(Math.min(devicePixelRatio,currentPixelCap));renderer.setSize(innerWidth,innerHeight,false)}else if(fps>56&&currentPixelCap<pixelCap){currentPixelCap=Math.min(pixelCap,currentPixelCap*1.08);renderer.setPixelRatio(Math.min(devicePixelRatio,currentPixelCap));renderer.setSize(innerWidth,innerHeight,false)}fpsSamples=0;fpsTime=0;adaptiveClock=0;}updateKeyboard();if(active&&!paused){elapsed+=dt;let speed=run&&player.energy>1?5.3:2.5;if(run)player.energy=Math.max(0,player.energy-24*dt);else player.energy=Math.min(100,player.energy+13*dt);const inputLen=Math.hypot(move.x,move.y),dead=inputLen<.10;let ix=dead?0:move.x/Math.max(1,inputLen),iy=dead?0:move.y/Math.max(1,inputLen);const forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));const desiredVX=(forward.x*iy+right.x*ix)*speed,desiredVZ=(forward.z*iy+right.z*ix)*speed;const response=1-Math.exp(-(dead?13:18)*dt);player.vx=THREE.MathUtils.lerp(player.vx,desiredVX,response);player.vz=THREE.MathUtils.lerp(player.vz,desiredVZ,response);const moved=moveWithCollision(player.x,player.z,player.vx*dt,player.vz*dt);player.x=moved.x;player.z=moved.z;if(collidesAt(player.x+player.vx*dt,player.z))player.vx=0;if(collidesAt(player.x,player.z+player.vz*dt))player.vz=0;if(!dead)fadi.rotation.y=Math.atan2(player.vx,-player.vz);
-// Sundus patrols the hall, then searches toward the player when close enough; hiding breaks line-of-sight.
-botClock+=dt;const dx=player.x-sundus.position.x,dz=player.z-sundus.position.z,dist=Math.hypot(dx,dz);if(!player.hidden&&dist<8){botState='chase';botTarget.set(player.x,0,player.z)}else if(botState==='chase'&&(player.hidden||dist>11)){botState='search';botClock=0;botTarget.set(player.x+(Math.random()-.5)*5,0,player.z+(Math.random()-.5)*5)}if(botState==='search'&&botClock>4){botState='patrol';botClock=0}if(botState==='patrol'){const pts=[new THREE.Vector3(5,0,1),new THREE.Vector3(10,0,-4),new THREE.Vector3(3,0,-8),new THREE.Vector3(-3,0,-3)];botTarget=pts[Math.floor(botClock/5)%pts.length]}const bx=botTarget.x-sundus.position.x,bz=botTarget.z-sundus.position.z,bl=Math.hypot(bx,bz);if(bl>.3){const bs=botState==='chase'?2.15:1.05;const botStep=moveWithCollision(sundus.position.x,sundus.position.z,bx/bl*bs*dt,bz/bl*bs*dt);sundus.position.x=botStep.x;sundus.position.z=botStep.z;sundus.rotation.y=Math.atan2(bx,-bz)}if(botState==='chase'&&dist<1.15&&!player.hidden){paused=true;document.querySelector('#hint').textContent='سندس أمسكت بك! أعد المحاولة وحاول الاختباء بذكاء.';document.querySelector('#pause').textContent='↻'}animateRig(fadi,Math.hypot(move.x,move.y)>.08,dt,player.hidden,player.y,run&&player.energy>1);animateRig(sundus,bl>.3,dt,false,0,botState==='chase');fadi.position.set(player.x,player.y,player.z);player.y=Math.max(0,player.y-5*dt);if(player.jumping){player.y=Math.max(0,Math.sin(player.jumping*Math.PI)*1.25);player.jumping=Math.max(0,player.jumping-dt*1.8)}target.set(player.x,1.15+player.y,player.z);const back=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(5.8);const desired=new THREE.Vector3(player.x+back.x,1.3+player.y+back.y,player.z+back.z);camera.position.lerp(desired,1-Math.exp(-12*dt));camera.lookAt(target);hudClock+=dt;if(hudClock>=.1){hudClock=0;document.querySelector('#energy').style.width=player.energy+'%';document.querySelector('#timer').textContent=fmt(Math.max(0,272-elapsed));document.querySelector('#players').textContent=(botState==='chase'?'1':'0')+' / 1';}}
-if(now-lastRender>=renderInterval){renderer.render(scene,camera);lastRender=now}}function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')}requestAnimationFrame(frame);
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,currentPixelCap));renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
-window.__tamimaStartGame=()=>{document.querySelector('#intro').classList.add('hidden');active=true;introDrawn=false;lastRender=0};document.querySelector('#pause').onclick=()=>{if(paused&&document.querySelector('#pause').textContent==='↻'){player.x=0;player.z=8;player.energy=100;player.hidden=false;sundus.position.set(5,0,1);botState='patrol';elapsed=0;paused=false;document.querySelector('#pause').textContent='Ⅱ';}else{paused=!paused;}document.querySelector('#hint').textContent=paused?'اللعبة متوقفة مؤقتاً':'تابع البحث عن مكان للاختباء ✨'};
-document.querySelector('#run').onpointerdown=()=>run=true;document.querySelector('#run').onpointerup=()=>run=false;document.querySelector('#run').onpointerleave=()=>run=false;
-document.querySelector('#jump').onclick=()=>{if(player.y===0)player.jumping=1};document.querySelector('#hide').onclick=()=>{player.hidden=!player.hidden;document.querySelector('#hint').textContent=player.hidden?'أنت الآن في وضع الاختباء':'خرجت من مكان الاختباء'};
-document.querySelector('#camera').onclick=()=>{yaw+=Math.PI/4};
-// Drag anywhere on the 3D view to orbit the camera; ignore UI and joystick touches.
-let cameraDrag=null;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;cameraDrag={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!cameraDrag||cameraDrag.id!==e.pointerId)return;const dx=e.clientX-cameraDrag.x,dy=e.clientY-cameraDrag.y;cameraDrag.x=e.clientX;cameraDrag.y=e.clientY;yaw-=dx*.006;pitch=THREE.MathUtils.clamp(pitch+dy*.004,-.05,.82)});const stopCameraDrag=e=>{if(cameraDrag&&cameraDrag.id===e.pointerId)cameraDrag=null};renderer.domElement.addEventListener('pointerup',stopCameraDrag);renderer.domElement.addEventListener('pointercancel',stopCameraDrag);
-const joy=document.querySelector('#joy'),stick=document.querySelector('#stick');let joyOn=false;function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=r.width*.34,len=Math.hypot(dx,dy);if(len>max){dx*=max/len;dy*=max/len}stick.style.left='calc(50% + '+dx+'px)';stick.style.top='calc(50% + '+dy+'px)';const magnitude=Math.min(1,Math.hypot(dx,dy)/max);move.x=(dx/max)*magnitude;move.y=(-dy/max)*magnitude}joy.onpointerdown=e=>{joyOn=true;joy.setPointerCapture(e.pointerId);joyMove(e)};joy.onpointermove=e=>{if(joyOn)joyMove(e)};joy.onpointerup=joy.onpointercancel=()=>{joyOn=false;move={x:0,y:0};stick.style.left='50%';stick.style.top='50%'};
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Shift')run=true;if(e.key===' ')player.jumping=1});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')run=false});function updateKeyboard(){if(!joyOn){move.x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);move.y=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)}}
-addEventListener('blur',()=>{run=false;move={x:0,y:0};player.vx=player.vz=0});
-window.__tamimaReady=true;document.querySelector('#start').disabled=false;document.querySelector('.status').textContent='مرحلة التطوير 01 · جاهزة للتجربة';
+let house=0,room=0,role='hide',hideSpot=null,selected=null,tries=3,seconds=40,interval=null,clues=0,found=[];
+const $=id=>document.getElementById(id);
+function show(id){$(id).classList.remove('hidden')}function hide(id){$(id).classList.add('hidden')}
+function fmt(n){return '00:'+String(Math.max(0,n)).padStart(2,'0')}
+function modal(title,text,buttons){$('modalTitle').textContent=title;$('modalText').textContent=text;$('modalActions').innerHTML='';buttons.forEach(b=>{const x=document.createElement('button');x.className='btn '+(b.primary?'primary':'');x.textContent=b.label;x.onclick=()=>{hide('modal');b.run()};$('modalActions').append(x)});show('modal')}
+function startHouse(i){house=i;room=0;hide('home');show('game');$('houseTitle').textContent=homes[i].name;beginHide()}
+function renderRooms(){$('roomnav').innerHTML='';homes[house].rooms.forEach((r,i)=>{const b=document.createElement('button');b.className='btn '+(i===room?'active':'');b.textContent=r[0];b.onclick=()=>{room=i;renderRooms();renderScene()};$('roomnav').append(b)})}
+function renderScene(){const r=homes[house].rooms[room];$('sceneImg').src=r[1];$('sceneLabel').textContent=r[0];$('scene').querySelectorAll('.hotspot').forEach(x=>x.remove());const spots=r[2];spots.forEach((name,i)=>{const b=document.createElement('button');b.className='hotspot';b.style.left=(18+(i*23)%68)+'%';b.style.top=(35+(i*19)%45)+'%';b.title=role==='hide'?name:'تفحّص هذا المكان';b.setAttribute('aria-label',name);b.onclick=()=>spotClick(name,b);$('scene').append(b)})}
+function spotClick(name,el){if(role==='hide'){selected={room,name};$('instruction').textContent='المكان المختار: '+name+' · اضغط تأكيد مكان الاختباء.';document.querySelectorAll('.hotspot').forEach(x=>x.style.background='');el.style.background='rgba(232,189,114,.35)'}else{selected={room,name};$('instruction').textContent='تخمينك: '+homes[house].rooms[room][0]+' — '+name;show('finishGuess')}}
+function timerStart(n,done){clearInterval(interval);seconds=n;$('clock').textContent=fmt(seconds);interval=setInterval(()=>{seconds--;$('clock').textContent=fmt(seconds);if(seconds<=0){clearInterval(interval);done()}},1000)}
+function beginHide(){role='hide';hideSpot=null;selected=null;$('phaseTag').textContent='دور المختبئ';$('roleText').textContent='أنت المختبئ · لديك 40 ثانية لاختيار مكان';$('instruction').textContent='تنقّل بين الغرف واضغط على مكان مناسب للاختباء.';$('tries').textContent='وقت الاختباء';hide('finishGuess');hide('clueBox');$('confirmHide').disabled=false;renderRooms();renderScene();timerStart(40,()=>{if(selected){confirmHide()}else modal('انتهى الوقت','لم يتم اختيار مكان. تبدأ الجولة من جديد.',[{label:'إعادة الاختباء',primary:true,run:beginHide}])})}
+function confirmHide(){if(!selected){$('instruction').textContent='اختار مكان اختباء أولاً.';return}hideSpot={...selected};clearInterval(interval);role='seek';tries=3;$('phaseTag').textContent='دور الباحث';$('roleText').textContent='أنت الباحث · أمامك 90 ثانية وثلاث محاولات';$('instruction').textContent='فتّش البيت واختر ثلاثة أماكن كحد أقصى. القرائن عامة ولا تحدد مكان الاختباء.';$('tries').textContent='3 محاولات';$('confirmHide').disabled=true;hide('confirmHide');show('clueBox');$('clueBox').textContent='قرينة عامة: حدث شيء غير معتاد داخل البيت، لكن لا توجد معلومة تحدد الغرفة أو مكان الاختباء.';show('finishGuess');$('finishGuess').textContent='تأكيد التخمين';renderRooms();renderScene();timerStart(90,()=>endRound(false))}
+function guess(){if(!selected)return;tries--;$('tries').textContent=tries+' محاولات';if(selected.room===hideSpot.room&&selected.name===hideSpot.name){endRound(true);return}found.push(selected.room+'-'+selected.name);$('instruction').textContent='ليس هنا! بقي '+tries+' محاولات. لا توجد قرينة تكشف قربك من المكان الصحيح.';selected=null;hide('finishGuess');if(tries<=0)endRound(false)}
+function endRound(win){clearInterval(interval);modal(win?'انكشف المختبئ!':'نجح المختبئ! ',win?'أحسنت! اكتشفت مكان الاختباء.':'انتهى الوقت أو المحاولات دون اكتشافه.',[{label:'جولة جديدة',primary:true,run:()=>{show('home');hide('game');$('phaseTag').textContent='اختيار البيت'}},{label:'بدّلوا الأدوار',run:()=>{beginHide()}}])}
+document.querySelectorAll('[data-house]').forEach(b=>b.addEventListener('click',()=>startHouse(+b.dataset.house)));
+$('confirmHide').onclick=confirmHide;$('finishGuess').onclick=guess;$('backBtn').onclick=()=>{clearInterval(interval);hide('game');show('home');$('phaseTag').textContent='اختيار البيت'};
 </script></body></html>
