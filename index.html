@@ -33,7 +33,22 @@ part(new THREE.CapsuleGeometry(.32,.72,4,8),shirt,0,1.05,0);part(new THREE.Spher
 for(const x of [-.17,.17]){part(new THREE.CapsuleGeometry(.11,.55,3,6),pants,x,.38,0);part(new THREE.CapsuleGeometry(.1,.58,3,6),shirt,x*1.8,1.08,0)}
 const spots=[new THREE.Vector3(-7,0,-7),new THREE.Vector3(7,0,-7),new THREE.Vector3(7,0,7),new THREE.Vector3(-6,0,7),new THREE.Vector3(-8,0,-3)];
 for(const p of spots){const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.045,8,28),mat(0xe4bc70));ring.rotation.x=Math.PI/2;ring.position.set(p.x,.06,p.z);scene.add(ring)}
-let active=false,hidden=false,running=false,third=true,remaining=45,phase=0,velY=0;const keys={x:0,y:0};let joy=false,joyId=null,startX=0,startY=0;
+let active=false,hidden=false,running=false,third=true,remaining=45,phase=0,velY=0;
+let cameraYaw=0;
+const keys={x:0,y:0};let joy=false,joyId=null,startX=0,startY=0;
+const raycaster=new THREE.Raycaster();
+const cameraTarget=new THREE.Vector3(),cameraDesired=new THREE.Vector3(),cameraDir=new THREE.Vector3();
+const solidRects=[
+ {x:-3,z:-3,w:.5,d:8},{x:4,z:2,w:.5,d:8},{x:0,z:4,w:6,d:.5},
+ {x:-7,z:-7,w:2.8,d:1.5},{x:-8,z:-3,w:1.8,d:1.6},
+ {x:7,z:-7,w:3.1,d:1.8},{x:7,z:7,w:3.1,d:1.0},
+ {x:-6,z:7,w:3.3,d:1.5},{x:0,z:-8,w:1.8,d:.9}
+];
+function collides(x,z){
+ if(x < -9.65 || x > 9.65 || z < -9.65 || z > 9.65) return true;
+ for(const r of solidRects) if(Math.abs(x-r.x)<r.w/2+.34 && Math.abs(z-r.z)<r.d/2+.34) return true;
+ return false;
+}
 const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');
 stick.addEventListener('pointerdown',e=>{joy=true;joyId=e.pointerId;stick.setPointerCapture(joyId);startX=e.clientX;startY=e.clientY;moveJoy(e)});stick.addEventListener('pointermove',e=>{if(joy&&e.pointerId===joyId)moveJoy(e)});function moveJoy(e){let dx=e.clientX-startX,dy=e.clientY-startY,l=Math.hypot(dx,dy),k=Math.min(38,l),a=Math.atan2(dy,dx);knob.style.transform=`translate(${Math.cos(a)*k}px,${Math.sin(a)*k}px)`;keys.x=Math.cos(a)*Math.min(1,l/38);keys.y=Math.sin(a)*Math.min(1,l/38)}function resetJoy(){joy=false;keys.x=keys.y=0;knob.style.transform=''}stick.addEventListener('pointerup',resetJoy);stick.addEventListener('pointercancel',resetJoy);
 document.querySelector('#run').onclick=()=>running=!running;document.querySelector('#jump').onclick=()=>{if(player.position.y<.05)velY=.13};document.querySelector('#hide').onclick=()=>{if(hidden){hidden=false;player.visible=true;document.querySelector('#hint').textContent='خرجت من المخبأ — تحرّك بحذر'}else{let p=player.position;let near=spots.some(s=>Math.hypot(s.x-p.x,s.z-p.z)<1.65);if(near){hidden=true;player.visible=false;document.querySelector('#hint').textContent='أنت مختبئ الآن… لا تتحرك!'}else document.querySelector('#hint').textContent='اقترب من إحدى دوائر المخابئ الذهبية أولاً'}};
@@ -41,9 +56,41 @@ document.querySelector('#look').onclick=()=>third=!third;
 document.querySelector('#start').onclick=()=>{document.querySelector('#intro').classList.add('hidden');active=true};
 const timer=document.querySelector('#timer'),phaseLabel=document.querySelector('#phase');let last=performance.now(),elapsed=0;
 function tick(now){requestAnimationFrame(tick);const dt=Math.min((now-last)/1000,.04);last=now;if(active){elapsed+=dt;if(elapsed>1){elapsed=0;remaining--;if(remaining<=0){phase=1-phase;remaining=phase?90:45;phaseLabel.textContent=phase?'وقت البحث':'وقت الاختباء';document.querySelector('#hint').textContent=phase?'انتهى وقت الاختباء… بدأت المطاردة!':'جولة جديدة — اختبئ بسرعة!'}}timer.textContent='00:'+String(remaining).padStart(2,'0');
-if(!hidden){const speed=running?4.1:2.25;const forward=new THREE.Vector3(-Math.sin(camera.rotation.y),0,-Math.cos(camera.rotation.y));const right=new THREE.Vector3(Math.cos(camera.rotation.y),0,-Math.sin(camera.rotation.y));player.position.addScaledVector(forward,-keys.y*speed*dt);player.position.addScaledVector(right,keys.x*speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-9.8,9.8);player.position.z=THREE.MathUtils.clamp(player.position.z,-9.8,9.8);velY-=.35;player.position.y=Math.max(0,player.position.y+velY);if(player.position.y===0)velY=0;if(Math.abs(keys.x)+Math.abs(keys.y)>.1)player.rotation.y=Math.atan2(-keys.x,-keys.y)}
+if(!hidden){
+ const speed=running?4.1:2.25;
+ const forward=new THREE.Vector3(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+ const right=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+ const dx=(forward.x*(-keys.y)+right.x*keys.x)*speed*dt;
+ const dz=(forward.z*(-keys.y)+right.z*keys.x)*speed*dt;
+ const nx=player.position.x+dx,nz=player.position.z+dz;
+ if(!collides(nx,player.position.z)) player.position.x=nx;
+ if(!collides(player.position.x,nz)) player.position.z=nz;
+ velY-=.35;player.position.y=Math.max(0,player.position.y+velY);if(player.position.y===0)velY=0;
+ if(Math.abs(keys.x)+Math.abs(keys.y)>.1)player.rotation.y=Math.atan2(-dx,-dz);
 }
-const target=new THREE.Vector3(player.position.x,player.position.y+1.25,player.position.z);if(third){const desired=new THREE.Vector3(player.position.x,player.position.y+3.3,player.position.z+5.7);camera.position.lerp(desired,.12);camera.lookAt(target)}else{camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+1.7,player.position.z),.18);camera.lookAt(new THREE.Vector3(player.position.x,player.position.y+1.7,player.position.z-4))}
+}
+cameraTarget.set(player.position.x,player.position.y+1.35,player.position.z);
+if(third){
+ cameraDesired.set(
+  player.position.x+Math.sin(cameraYaw)*4.25,
+  player.position.y+2.35,
+  player.position.z+Math.cos(cameraYaw)*4.25
+ );
+ cameraDir.copy(cameraDesired).sub(cameraTarget);
+ const desiredDistance=cameraDir.length();cameraDir.normalize();
+ raycaster.set(cameraTarget,cameraDir);raycaster.far=desiredDistance;
+ const hits=raycaster.intersectObjects(scene.children,true).filter(h=>{
+  let node=h.object;while(node){if(node===player)return false;node=node.parent}return true;
+ });
+ const safeDistance=hits.length?Math.max(1.05,hits[0].distance-.32):desiredDistance;
+ cameraDesired.copy(cameraTarget).addScaledVector(cameraDir,safeDistance);
+ camera.position.lerp(cameraDesired,1-Math.exp(-12*dt));
+ camera.lookAt(cameraTarget);
+}else{
+ cameraDesired.set(player.position.x,player.position.y+1.7,player.position.z);
+ camera.position.lerp(cameraDesired,1-Math.exp(-15*dt));
+ camera.lookAt(player.position.x,player.position.y+1.7,player.position.z-4);
+}
 renderer.render(scene,camera)}
 requestAnimationFrame(tick);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
