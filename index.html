@@ -115,6 +115,7 @@ $("createBtn").onclick=()=>enterRoom("",true);$("joinBtn").onclick=()=>{const c=
 $("copyCode").onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);toast("تم نسخ الكود")}catch{toast("الكود: "+roomCode)}};
 $("startSolo").onclick=()=>{hideOverlay("waiting");solo=true;toast("تقدر تستكشف لحين انضمام شريكك")};
 
+function updateObjective(){}
 function broadcastProgress(){if(channel)channel.send({type:"broadcast",event:"progress",payload:{progress}})}
 function worldPoint(e){const r=$("world").getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width+camera.x,y:(e.clientY-r.top)*H/r.height+camera.y}}
 let W=960,H=600,dpr=1,ctx=$("world").getContext("2d");
