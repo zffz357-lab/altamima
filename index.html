@@ -43,10 +43,101 @@ for(let i=0;i<12;i++){const step=box(3.2,.22,.85,14.7,.15+i*.23,-8+i*.85,mats.wo
 for(let y=0;y<5;y++){box(.08,1.2,.08,13.2,1.3+y*1.1,-8+y*1.6,mats.gold)}
 // ceiling lights
 for(let x=-12;x<=12;x+=6)for(let z=-9;z<=9;z+=6){const lamp=new THREE.Mesh(new THREE.BoxGeometry(1.2,.08,.65),new THREE.MeshBasicMaterial({color:0xffe4b6}));lamp.position.set(x,6.65,z);scene.add(lamp);const l=new THREE.PointLight(0xffdca9,14,10);l.position.set(x,5.9,z);scene.add(l)}
+
+/* Character rigs: articulated hierarchical bones, custom proportions, skin, fabric and facial details. */
+const skinMat=new THREE.MeshStandardMaterial({color:0xc58f70,roughness:.72});
+const skinLight=new THREE.MeshStandardMaterial({color:0xd9aa8e,roughness:.68});
+const blackFabric=new THREE.MeshStandardMaterial({color:0x15171b,roughness:.94});
+const blackSeam=new THREE.MeshStandardMaterial({color:0x292b30,roughness:.9});
+const pinkFabric=new THREE.MeshStandardMaterial({color:0xc98e98,roughness:.88});
+const pinkLight=new THREE.MeshStandardMaterial({color:0xe5b5bc,roughness:.9});
+const whiteFabric=new THREE.MeshStandardMaterial({color:0xe9e4dc,roughness:.92});
+const shoeMat=new THREE.MeshStandardMaterial({color:0xe6e1d8,roughness:.75});
+const eyeMat=new THREE.MeshStandardMaterial({color:0x211713,roughness:.28});
+const whiteEye=new THREE.MeshStandardMaterial({color:0xf4eee7,roughness:.3});
+const goldTrim=new THREE.MeshStandardMaterial({color:0xb89b70,metalness:.25,roughness:.5});
+function makeAvatar(kind){
+ const root=new THREE.Group();scene.add(root);
+ const rig=new THREE.Group();root.add(rig);
+ const isF=kind==='fadi', cloth=isF?blackFabric:pinkFabric, trim=isF?blackSeam:pinkLight;
+ function ell(parent,mat,pos,scale,seg=24){const m=new THREE.Mesh(new THREE.SphereGeometry(1,seg,Math.max(12,seg/2)),mat);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+ function capsule(parent,mat,r,len,pos){const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,6,12),mat);m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+ function bone(parent,name,len,mat,r){const pivot=new THREE.Group();pivot.name=name;parent.add(pivot);const mesh=capsule(pivot,mat,r,len,[0,-len/2,0]);return pivot}
+ // feet and lower limbs on articulated hip pivots
+ const pelvis=new THREE.Group();pelvis.position.y=.91;rig.add(pelvis);
+ ell(pelvis,cloth,[0,0,0],[.28,.19,.19]);
+ const legs=[];
+ for(const side of [-1,1]){
+  const hip=new THREE.Group();hip.position.set(side*.14,-.05,0);pelvis.add(hip);
+  capsule(hip,cloth,.105,.48,[0,-.29,0]);
+  const knee=new THREE.Group();knee.position.y=-.55;hip.add(knee);
+  capsule(knee,cloth,.085,.43,[0,-.24,0]);
+  ell(knee,trim,[0,-.48,.015],[.09,.09,.095]);
+  const foot=new THREE.Group();foot.position.set(0,-.48,-.055);knee.add(foot);
+  ell(foot,shoeMat,[0,-.025,-.09],[.105,.075,.19]);
+  legs.push({hip,knee,foot});
+ }
+ // torso with natural tapered silhouette
+ const torso=ell(rig,cloth,[0,1.34,0],[isF?.34:.32,.48,.22],32);
+ if(isF){
+  const hood=ell(rig,blackSeam,[0,1.94,.035],[.255,.29,.25],32);
+  ell(rig,blackFabric,[0,1.88,.18],[.25,.25,.13],24);
+  // hoodie seams and pocket
+  const pocket=box(.34,.17,.035,0,1.22,-.213,blackSeam,false);rig.add(pocket);pocket.position.set(0,1.22,-.213);
+ }else{
+  // long modest dress: tailored upper body and flowing bell skirt
+  const skirtPts=[new THREE.Vector2(.17,0),new THREE.Vector2(.19,.12),new THREE.Vector2(.25,.36),new THREE.Vector2(.36,.72),new THREE.Vector2(.39,.82)];
+  const skirt=new THREE.Mesh(new THREE.LatheGeometry(skirtPts,40),pinkFabric);skirt.position.y=.44;skirt.castShadow=true;skirt.receiveShadow=true;rig.add(skirt);
+  ell(rig,pinkLight,[0,1.43,0],[.29,.35,.2],32);
+  // hijab cap and shoulder drape
+  ell(rig,whiteFabric,[0,2.0,.015],[.235,.27,.235],32);
+  const drape=ell(rig,whiteFabric,[0,1.78,.13],[.29,.38,.16],32);
+  // scarf front panel
+  const scarf=new THREE.Mesh(new THREE.ConeGeometry(.19,.48,24),whiteFabric);scarf.position.set(0,1.69,-.02);scarf.rotation.x=Math.PI;rig.add(scarf);
+ }
+ // neck, face and recognizable features facing forward (-Z)
+ capsule(rig,skinMat,.095,.15,[0,1.79,-.015]);
+ const head=ell(rig,skinMat,[0,2.08,-.035],[.205,.265,.19],32);
+ ell(rig,skinLight,[0,2.015,-.193],[.155,.13,.035],24);
+ for(const x of [-.075,.075]){
+  ell(rig,whiteEye,[x,2.12,-.205],[.038,.027,.016],16);
+  ell(rig,eyeMat,[x,2.12,-.22],[.015,.021,.009],12);
+ }
+ ell(rig,skinMat,[0,2.055,-.238],[.025,.045,.025],16);
+ const mouth=ell(rig,new THREE.MeshStandardMaterial({color:0x75463f,roughness:.6}),[0,1.985,-.222],[.045,.009,.008],16);
+ if(isF){
+  // visible short beard, lower face silhouette
+  ell(rig,new THREE.MeshStandardMaterial({color:0x292321,roughness:1}),[0,1.94,-.18],[.13,.07,.07],24);
+ }
+ const arms=[];
+ for(const side of [-1,1]){
+  const shoulder=new THREE.Group();shoulder.position.set(side*(isF?.31:.29),1.65,0);rig.add(shoulder);
+  capsule(shoulder,cloth,.095,.34,[side*.015,-.22,0]);
+  const elbow=new THREE.Group();elbow.position.set(side*.02,-.43,0);shoulder.add(elbow);
+  capsule(elbow,cloth,.073,.31,[0,-.18,0]);
+  const hand=ell(elbow,skinMat,[0,-.38,-.005],[.065,.085,.055],16);
+  arms.push({shoulder,elbow});
+ }
+ // hair visible only on the male around the face; female hair remains covered
+ if(isF){ell(rig,blackSeam,[0,2.27,.005],[.22,.13,.2],24)}
+ root.userData={rig,legs,arms,kind,phase:0,walk:0};
+ return root;
+}
+const fadi=makeAvatar('fadi');fadi.position.set(0,0,8);
+const sundus=makeAvatar('sundus');sundus.position.set(5,0,1);sundus.rotation.y=Math.PI*.7;
+function animateRig(model,walk,dt,crouch=false){
+ const u=model.userData;u.phase+=dt*(walk?9:2.2);const swing=walk?Math.sin(u.phase)*.58:Math.sin(u.phase)*.025;
+ u.legs.forEach((l,i)=>{const s=i===0?1:-1;l.hip.rotation.x=s*swing;l.knee.rotation.x=Math.max(0,-s*swing)*.85;l.foot.rotation.x=-l.knee.rotation.x*.35});
+ u.arms.forEach((a,i)=>{const s=i===0?1:-1;a.shoulder.rotation.x=-s*swing*.72+(crouch?.65:0);a.elbow.rotation.x=-.12+Math.max(0,s*swing)*.25});
+ u.rig.position.y=crouch?-.28:Math.abs(swing)*.025;
+}
+
 // third-person movement controller, intentionally asset-independent until final character rigs are installed
-const player={x:0,z:8,y:0,heading:Math.PI,energy:100,hidden:false,jumping:0};let yaw=0,run=false,move={x:0,y:0},active=false,elapsed=0,paused=false,third=true;
+const player={x:0,z:8,y:0,heading:Math.PI,energy:100,hidden:false,jumping:0};let yaw=0,run=false,move={x:0,y:0},active=false,elapsed=0,paused=false,third=true;let botTarget=new THREE.Vector3(5,0,1),botState='patrol',botClock=0;
 camera.position.set(0,4,14);const target=new THREE.Vector3(0,1.3,8);let last=performance.now();
-function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(active&&!paused){elapsed+=dt;let speed=run&&player.energy>1?5.3:2.5;if(run)player.energy=Math.max(0,player.energy-24*dt);else player.energy=Math.min(100,player.energy+13*dt);if(move.x||move.y){const forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));player.x+=(forward.x*move.y+right.x*move.x)*speed*dt;player.z+=(forward.z*move.y+right.z*move.x)*speed*dt;player.x=THREE.MathUtils.clamp(player.x,-15,15);player.z=THREE.MathUtils.clamp(player.z,-12,12)}player.y=Math.max(0,player.y-5*dt);if(player.jumping){player.y=Math.max(0,Math.sin(player.jumping*Math.PI)*1.25);player.jumping=Math.max(0,player.jumping-dt*1.8)}target.set(player.x,1.15+player.y,player.z);const back=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)).multiplyScalar(5.8);const desired=new THREE.Vector3(player.x+back.x,3.0+player.y,player.z+back.z);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);document.querySelector('#energy').style.width=player.energy+'%';document.querySelector('#timer').textContent=fmt(Math.max(0,272-elapsed));}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(active&&!paused){elapsed+=dt;let speed=run&&player.energy>1?5.3:2.5;if(run)player.energy=Math.max(0,player.energy-24*dt);else player.energy=Math.min(100,player.energy+13*dt);if(move.x||move.y){const forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));player.x+=(forward.x*move.y+right.x*move.x)*speed*dt;player.z+=(forward.z*move.y+right.z*move.x)*speed*dt;player.x=THREE.MathUtils.clamp(player.x,-15,15);player.z=THREE.MathUtils.clamp(player.z,-12,12);fadi.rotation.y=Math.atan2(move.x,-move.y)+yaw;}
+// Sundus patrols the hall, then searches toward the player when close enough; hiding breaks line-of-sight.
+botClock+=dt;const dx=player.x-sundus.position.x,dz=player.z-sundus.position.z,dist=Math.hypot(dx,dz);if(!player.hidden&&dist<8){botState='chase';botTarget.set(player.x,0,player.z)}else if(botState==='chase'&&(player.hidden||dist>11)){botState='search';botClock=0;botTarget.set(player.x+(Math.random()-.5)*5,0,player.z+(Math.random()-.5)*5)}if(botState==='search'&&botClock>4){botState='patrol';botClock=0}if(botState==='patrol'){const pts=[new THREE.Vector3(5,0,1),new THREE.Vector3(10,0,-4),new THREE.Vector3(3,0,-8),new THREE.Vector3(-3,0,-3)];botTarget=pts[Math.floor(botClock/5)%pts.length]}const bx=botTarget.x-sundus.position.x,bz=botTarget.z-sundus.position.z,bl=Math.hypot(bx,bz);if(bl>.3){const bs=botState==='chase'?2.15:1.05;sundus.position.x+=bx/bl*bs*dt;sundus.position.z+=bz/bl*bs*dt;sundus.rotation.y=Math.atan2(bx,-bz)}animateRig(fadi,Math.hypot(move.x,move.y)>.08,dt,player.hidden);animateRig(sundus,bl>.3,dt,false);fadi.position.set(player.x,player.y,player.z);player.y=Math.max(0,player.y-5*dt);if(player.jumping){player.y=Math.max(0,Math.sin(player.jumping*Math.PI)*1.25);player.jumping=Math.max(0,player.jumping-dt*1.8)}target.set(player.x,1.15+player.y,player.z);const back=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)).multiplyScalar(5.8);const desired=new THREE.Vector3(player.x+back.x,3.0+player.y,player.z+back.z);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);document.querySelector('#energy').style.width=player.energy+'%';document.querySelector('#timer').textContent=fmt(Math.max(0,272-elapsed));document.querySelector('#players').textContent=(botState==='chase'?'1':'0')+' / 1';}
 renderer.render(scene,camera)}function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')}requestAnimationFrame(frame);
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
 document.querySelector('#start').onclick=()=>{document.querySelector('#intro').classList.add('hidden');active=true};document.querySelector('#pause').onclick=()=>{paused=!paused;document.querySelector('#hint').textContent=paused?'اللعبة متوقفة مؤقتاً':'تابع البحث عن مكان للاختباء ✨'};
