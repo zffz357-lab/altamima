@@ -41,8 +41,20 @@ for(let x of [-13,-3,4,14]){const g=new THREE.Group();const pot=new THREE.Mesh(n
 // staircase impression along the far right wall
 for(let i=0;i<12;i++){const step=box(3.2,.22,.85,14.7,.15+i*.23,-8+i*.85,mats.wood);step.rotation.y=-.12}
 for(let y=0;y<5;y++){box(.08,1.2,.08,13.2,1.3+y*1.1,-8+y*1.6,mats.gold)}
+// richer palace detailing: cornices, wall panels, window recesses and warm ceiling fixtures
+const trimMat=new THREE.MeshStandardMaterial({color:0xc2a16d,metalness:.48,roughness:.42});
+for(const y of [.42,6.35]){
+ box(33.4,.12,.18,0,y,-13.72,trimMat,false);box(33.4,.12,.18,0,y,13.72,trimMat,false);
+ box(.18,.12,27.4,-16.72,y,0,trimMat,false);box(.18,.12,27.4,16.72,y,0,trimMat,false);
+}
+for(const z of [-9,-3,3,9]){
+ box(.12,3.8,.12,-16.72,2.1,z,trimMat,false);box(.12,3.8,.12,16.72,2.1,z,trimMat,false);
+ box(.12,.12,2.4,-16.72,4.0,z,trimMat,false);box(.12,.12,2.4,16.72,4.0,z,trimMat,false);
+}
 // ceiling lights
 const lampMat=new THREE.MeshBasicMaterial({color:0xffe4b6});const lampGeo=new THREE.BoxGeometry(1.2,.08,.65);for(let x=-12;x<=12;x+=6)for(let z=-9;z<=9;z+=6){const lamp=new THREE.Mesh(lampGeo,lampMat);lamp.position.set(x,6.65,z);scene.add(lamp)}
+// A small number of warm practical lights add depth without overwhelming mobile GPUs.
+if(quality!=='low')for(const [x,z] of [[-9,-6],[3,-6],[-9,6],[9,6]]){const glow=new THREE.PointLight(0xffc987,quality==='high'?1.0:.55,11,2);glow.position.set(x,5.9,z);scene.add(glow)}
 
 /* Character rigs: articulated hierarchical bones, custom proportions, skin, fabric and facial details. */
 const skinMat=new THREE.MeshStandardMaterial({color:0xc58f70,roughness:.72});
@@ -60,8 +72,11 @@ function makeAvatar(kind){
  const root=new THREE.Group();scene.add(root);
  const rig=new THREE.Group();root.add(rig);
  const isF=kind==='fadi', cloth=isF?blackFabric:pinkFabric, trim=isF?blackSeam:pinkLight;
- function ell(parent,mat,pos,scale,seg=24){const m=new THREE.Mesh(new THREE.SphereGeometry(1,seg,Math.max(12,seg/2)),mat);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
- function capsule(parent,mat,r,len,pos){const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,6,12),mat);m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+ // Named pivot hierarchy: pelvis -> legs, spine -> shoulders, neck/head -> facial features.
+ const spine=new THREE.Group();spine.name='spine';spine.position.y=1.3;rig.add(spine);
+ const headPivot=new THREE.Group();headPivot.name='neck_head';headPivot.position.set(0,1.95,0);rig.add(headPivot);
+ function ell(parent,mat,pos,scale,seg=24){const m=new THREE.Mesh(new THREE.SphereGeometry(1,seg,Math.max(12,seg/2)),mat);const headPart=parent===rig&&pos[1]>1.8;m.position.set(pos[0],headPart?pos[1]-1.95:pos[1],pos[2]);m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;(headPart?headPivot:parent).add(m);return m}
+ function capsule(parent,mat,r,len,pos){const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,6,12),mat);const headPart=parent===rig&&pos[1]>1.8;m.position.set(pos[0],headPart?pos[1]-1.95:pos[1],pos[2]);m.castShadow=true;m.receiveShadow=true;(headPart?headPivot:parent).add(m);return m}
  function bone(parent,name,len,mat,r){const pivot=new THREE.Group();pivot.name=name;parent.add(pivot);const mesh=capsule(pivot,mat,r,len,[0,-len/2,0]);return pivot}
  // feet and lower limbs on articulated hip pivots
  const pelvis=new THREE.Group();pelvis.position.y=.91;rig.add(pelvis);
@@ -78,7 +93,7 @@ function makeAvatar(kind){
   legs.push({hip,knee,foot});
  }
  // torso with natural tapered silhouette
- const torso=ell(rig,cloth,[0,1.34,0],[isF?.34:.32,.48,.22],32);
+ const torso=ell(spine,cloth,[0,.04,0],[isF?.34:.32,.48,.22],32);
  if(isF){
   const hood=ell(rig,blackSeam,[0,1.94,.035],[.255,.29,.25],32);
   ell(rig,blackFabric,[0,1.88,.18],[.25,.25,.13],24);
@@ -130,7 +145,7 @@ function makeAvatar(kind){
  }
  const arms=[];
  for(const side of [-1,1]){
-  const shoulder=new THREE.Group();shoulder.position.set(side*(isF?.31:.29),1.65,0);rig.add(shoulder);
+  const shoulder=new THREE.Group();shoulder.name=side<0?'left_shoulder':'right_shoulder';shoulder.position.set(side*(isF?.31:.29),.35,0);spine.add(shoulder);
   capsule(shoulder,cloth,.095,.34,[side*.015,-.22,0]);
   const elbow=new THREE.Group();elbow.position.set(side*.02,-.43,0);shoulder.add(elbow);
   capsule(elbow,cloth,.073,.31,[0,-.18,0]);
@@ -139,7 +154,7 @@ function makeAvatar(kind){
  }
  // hair visible only on the male around the face; female hair remains covered
  if(isF){ell(rig,blackSeam,[0,2.27,.005],[.22,.13,.2],24)}
- root.userData={rig,legs,arms,kind,phase:0,walk:0};
+ root.userData={rig,spine,headPivot,pelvis,legs,arms,kind,phase:0,walk:0};
  return root;
 }
 const fadi=makeAvatar('fadi');fadi.position.set(0,0,8);
@@ -160,9 +175,14 @@ function animateRig(model,walk,dt,crouch=false,airborne=0,sprinting=false){
   a.elbow.rotation.x=-.12+Math.max(0,s*swing)*.25+(sprinting?.16:0);
  });
  const breathing=Math.sin(u.phase*.42)*.012;
- u.rig.position.y=(crouch?-.28:0)+Math.abs(swing)*.025+breathing+airborne*.06;
+ u.spine.rotation.x=(walk?Math.abs(swing)*.035:0)+(crouch?.16:0)-airborne*.08;
+ u.spine.rotation.z=walk?Math.sin(u.phase*.5)*.018:0;
+ u.pelvis.rotation.x=crouch?.12:airborne?.04:0;
+ u.headPivot.rotation.x=(walk?Math.sin(u.phase*.5)*.018:0)+(crouch?-.12:0)-airborne*.035;
+ u.headPivot.rotation.y=walk?Math.sin(u.phase*.25)*.025:0;
+ u.rig.position.y=(crouch?-.18:0)+Math.abs(swing)*.025+breathing+airborne*.06;
  u.rig.rotation.z=walk?Math.sin(u.phase*.5)*.025:Math.sin(u.phase*.35)*.008;
- u.rig.rotation.x=crouch?.12:airborne?-.08:0;
+ u.rig.rotation.x=airborne?-.035:0;
 }
 
 // Character-sized collision volumes for furniture, plants and staircase.
