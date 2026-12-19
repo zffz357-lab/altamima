@@ -75,7 +75,7 @@ const $=id=>document.getElementById(id);
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let roomCode="",roomId="",playerId="",playerName="",slot=0,channel=null,connected=false,chatOpen=false,soundOn=false,selectedCharacter="";
 let roomAttempt=0;
-let campaign={level:1,step:0,solved:[],notes:[],items:[],prank:0};let lastCheckpointSave=0; let activeRiddle=null;let audioCtx=null,lastFootstep=0,chatBubbleTimer=null;
+let campaign={level:1,step:0,solved:[],notes:[],items:[],prank:0};let lastCheckpointSave=0; let activeRiddle=null;let hintLocalVote=false,hintRemoteVote=false;let audioCtx=null,lastFootstep=0,chatBubbleTimer=null;
 let mapTrailMe=[],mapTrailRemote=[];let remote={x:1180,y:690,name:"اللاعب الثاني",online:false},me={x:900,y:690,targetX:900,targetY:690,walk:0},progress={runes:[],gate:false},lastSend=0,selected=[],worldW=1900,worldH=1250,camera={x:0,y:0},nearby=null,solo=false;
 let objects=[
 {id:"library",x:420,y:390,w:190,h:145,type:"shelf",label:"المكتبة",desc:"على حافة الكتاب نقش بثلاثة رموز."},
@@ -109,6 +109,8 @@ async function enterRoom(code="",isCreate=false,isRestore=false){
 async function connectChannel(){
  channel=db.channel("hall-"+roomCode,{config:{broadcast:{self:false},presence:{key:playerId}}});
  channel.on("broadcast",{event:"move"},({payload})=>{if(payload.id!==playerId){remote={...remote,...payload,online:true};recordTrail(mapTrailRemote,remote);renderPlayers()}});
+ channel.on("broadcast",{event:"hintVote"},({payload})=>{if(payload.id!==playerId&&payload.level===campaign.level&&payload.step===campaign.step){hintRemoteVote=true;$("hintBtn").textContent="💡 الشريك وافق… اضغطوا أنتم أيضاً";if(hintLocalVote)channel.send({type:"broadcast",event:"hintReveal",payload:{level:campaign.level,step:campaign.step}});}});
+ channel.on("broadcast",{event:"hintReveal"},({payload})=>{if(payload.level===campaign.level&&payload.step===campaign.step){const t=currentTask();$("hintText").textContent=t.hint||"ارجعوا للورقة التي جمعتوها، واقرؤوا الجملة كلمة كلمة. دوروا على الرقم أو الشيء المذكور مباشرة.";$("hintText").style.display="block";$("hintBtn").textContent="💡 ظهر التلميح بموافقتكما";$("hintBtn").disabled=true;}});
  channel.on("broadcast",{event:"chat"},({payload})=>{if(payload.id!==playerId){addMessage(payload.name,payload.text,false);showChatBubble(payload.name,payload.text)}});
  channel.on("broadcast",{event:"progress"},({payload})=>{progress=payload.progress;draw();updateObjective()});
  channel.on("broadcast",{event:"campaign"},({payload})=>{if(payload.id!==playerId){campaign=payload.campaign;try{localStorage.setItem("campaign-"+roomCode,JSON.stringify(campaign));localStorage.setItem("campaign-main",JSON.stringify(campaign))}catch{}saveCheckpoint(false);refreshCampaign();draw();}});channel.on("broadcast",{event:"celebration"},({payload})=>{startCelebration(payload.kind,false,payload.level);});channel.on("broadcast",{event:"campaignRequest"},()=>{if(slot===1)channel.send({type:"broadcast",event:"campaign",payload:{id:playerId,campaign}})});
@@ -289,7 +291,7 @@ function interact(){if(!nearby)return;const o=nearby;if(o.type==="rune"){if(!pro
 if(o.type==="clue"){const t=currentTask();const note=t.clue;if(!campaign.notes.includes(note)){campaign.notes.push(note);campaign.items.push(t.item);syncCampaign();playSfx("paper");toast("جمعتوا الورقة! افتحوا الدفتر واقرؤوا المطلوب، ثم توجّهوا إلى القفل 🔎")}else toast("هاي الورقة قريناها من قبل.");return}
 if(o.type==="lock"){const s=chapters[campaign.level-1],t=currentTask();if(!campaign.notes.includes(t.clue)){toast("أولاً امشوا إلى علامة 📜 واجمعوا الورقة. بعدها ارجعوا لهون 🔒");return}
 if(s.duo){const a=Math.hypot(me.x-s.duo[1][0],me.y-s.duo[1][1])<95;const b=remote.online&&Math.hypot(remote.x-s.duo[0][0],remote.y-s.duo[0][1])<95;if(!a||!b){toast("هذا قفل ثنائي: كل واحد يوقف على علامته بنفس اللحظة!");return}}
-activeRiddle=t;$("riddleKicker").textContent="المرحلة "+campaign.level+" · اللغز "+((campaign.step||0)+1)+" من 3";$("riddleTitle").textContent=t.title;$("riddleText").textContent="📜 "+t.clue+"\n\n🎯 المطلوب: "+t.question;$("riddleAnswer").value="";$("riddlePanel").style.display="grid";$("riddleAnswer").focus();return}
+activeRiddle=t;$("riddleKicker").textContent="المرحلة "+campaign.level+" · اللغز "+((campaign.step||0)+1)+" من 3";$("riddleTitle").textContent=t.title;$("riddleText").textContent="📜 "+t.clue+"\n\n🎯 المطلوب: "+t.question;$("riddleAnswer").value="";hintLocalVote=false;hintRemoteVote=false;$("hintText").style.display="none";$("hintBtn").disabled=false;$("hintBtn").textContent="💡 تلميح بموافقة اللاعبين الاثنين";$("riddlePanel").style.display="grid";$("riddleAnswer").focus();return}
 }
 $("world").addEventListener("pointerdown",e=>{if($("puzzle").classList.contains("show"))return;const p=worldPoint(e);let hit=objects.find(o=>Math.abs(p.x-o.x)<o.w/2+10&&Math.abs(p.y-o.y)<o.h/2+10);if(hit&&nearby&&hit.id===nearby.id){interact();return}me.targetX=Math.max(110,Math.min(worldW-100,p.x));me.targetY=Math.max(120,Math.min(worldH-110,p.y))});
 
@@ -340,7 +342,7 @@ function syncCampaign(){try{localStorage.setItem("campaign-"+roomCode,JSON.strin
 function normalizeAnswer(s){return s.trim().toLowerCase().replace(/[ًٌٍَُِّْـ]/g,"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\s+/g," ");}
 $("closeNotes").onclick=()=>{$("notesPanel").style.display="none"};
 $("riddleClose").onclick=()=>{$("riddlePanel").style.display="none"};
-$("hintBtn").onclick=()=>{const t=currentTask();$("hintText").textContent=t.hint||"ارجعوا للورقة التي جمعتوها، واقرؤوا الجملة كلمة كلمة. دوروا على الرقم أو الشيء المذكور مباشرة."; $("hintText").style.display="block";};
+$("hintBtn").onclick=()=>{if(!remote.online||!channel){toast("التلميح يحتاج وجود اللاعبين الاثنين بالغرفة.");return;}if(hintLocalVote){toast("أنت وافقت بالفعل، ناطرين موافقة شريكك.");return;}hintLocalVote=true;$("hintBtn").textContent="💡 وافقت أنت… ناطرين الشريك";channel.send({type:"broadcast",event:"hintVote",payload:{id:playerId,slot,level:campaign.level,step:campaign.step}});if(hintRemoteVote)channel.send({type:"broadcast",event:"hintReveal",payload:{level:campaign.level,step:campaign.step}});};
 const celebrationStyles=[
  {kind:"dance",emoji:"💃🕺🎶",duo:"🕺💃",title:"رقصة النصر!",sub:"يلا يا فادي وسندس… فرجونا الدبكة!"},
  {kind:"hug",emoji:"💛✨💛",duo:"🫂",title:"حضن الأبطال!",sub:"بعد هالتعب… حضن مستاهَل ❤️"},
