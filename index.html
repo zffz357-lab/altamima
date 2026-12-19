@@ -1,159 +1,18 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#10151c"><title>الطميمة | لعبة الاختباء والمطاردة</title><style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10151c;color:#f5f0e8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none}#scene{position:fixed;inset:0}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.brand,.stat,.panel{background:#111923d9;border:1px solid #ffffff20;backdrop-filter:blur(12px);border-radius:15px;padding:10px 13px;box-shadow:0 8px 28px #0005}.brand b{display:block;color:#e8c987;font-size:20px;letter-spacing:.5px}.brand small{color:#b7c0c8}.stat{text-align:center;min-width:90px}.stat strong{display:block;font-size:20px;color:#f4d99e}.stat small{font-size:11px;color:#b7c0c8}.hint{position:absolute;top:86px;left:50%;transform:translateX(-50%);max-width:90%;white-space:nowrap;text-align:center;background:#111923bb;border:1px solid #ffffff20;border-radius:30px;padding:8px 14px;font-size:12px;color:#e8e1d5}.bottom{position:absolute;bottom:16px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:end}.stick{width:124px;height:124px;border-radius:50%;border:1px solid #ffffff35;background:#11192370;position:relative;pointer-events:auto;touch-action:none}.knob{position:absolute;width:48px;height:48px;left:38px;top:38px;border-radius:50%;background:#e6c27d99;border:2px solid #f3dfb6;box-shadow:0 3px 14px #0008}.actions{display:grid;grid-template-columns:repeat(2,68px);gap:9px;pointer-events:auto}.act{height:58px;border:1px solid #ffffff35;border-radius:17px;background:#111923d9;color:#f8f0e4;font-weight:700;font-size:12px}.act.primary{background:#9d7138e8;border-color:#e8c987}.act:active{transform:scale(.96)}.act.primary{box-shadow:0 0 0 2px #f4d99e,0 0 18px #d8a85b88}.center{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,#111923cc,#070b10ed);pointer-events:auto}.card{width:min(90vw,420px);padding:28px 24px;border-radius:25px;border:1px solid #d7b87855;background:linear-gradient(145deg,#1c2732,#11171f);text-align:center;box-shadow:0 25px 80px #0009}.card h1{font-size:38px;color:#e8c987;margin:0 0 6px}.card p{color:#c4cbd0;line-height:1.7;font-size:14px}.card button{border:0;border-radius:14px;padding:14px 25px;background:linear-gradient(110deg,#d9b46e,#9c713b);font-weight:800;color:#16120b;font-size:16px;margin-top:8px}.note{font-size:11px!important;color:#89949c!important;margin-top:16px}.hidden{display:none!important}@media(min-width:800px){.stick{width:140px;height:140px}.knob{left:44px;top:44px}.actions{grid-template-columns:repeat(2,76px)}}
-</style></head><body><div id="scene"></div><div id="hud"><div class="top"><div class="brand"><b>الطميمة</b><small>اختبئ… قبل أن يجدك!</small></div><div class="stat"><strong id="timer">00:45</strong><small id="phase">وقت الاختباء</small></div></div><div class="hint" id="hint">استكشف البيت وابحث عن مخبأ مناسب</div><div class="bottom"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="actions"><button class="act" id="run">ركض</button><button class="act" id="jump">قفز</button><button class="act primary" id="hide">اختباء</button><button class="act" id="look">كاميرا 360°</button><button class="act" id="character">فادي / سندس</button><button class="act" id="crouch">انحناء</button></div></div></div><div class="center" id="intro"><div class="card"><h1>الطميمة</h1><p>بيت كبير، زوايا مخفية، ومطاردة تبدأ مع أول حركة…<br>هل ستنجح بالاختباء قبل أن يجدك الباحث؟</p><button id="start">ابدأ الجولة</button><p class="note">نسخة تجريبية أولى قابلة للعب — الحركة والاستكشاف والمؤقت والمخابئ قيد الاختبار.</p></div></div><script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const root=document.querySelector('#scene'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9ca9ad);scene.fog=new THREE.Fog(0x9ca9ad,18,58);
-const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,100);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe5efff,0x6b5745,2));const sun=new THREE.DirectionalLight(0xffe2b4,2.3);sun.position.set(-8,14,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=16;sun.shadow.camera.bottom=-16;sun.shadow.bias=-.00018;scene.add(sun);
-const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});const wall=mat(0xd6c8ad),floor=mat(0x80664d),dark=mat(0x493b31),wood=mat(0x765039),cream=mat(0xe5d9c3),metal=mat(0x555b60,.4);
-function box(x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
-box(0,-.18,0,22,.35,22,floor);
-// house perimeter and partitions, doorway gaps
-box(0,2,-10.8,22,4,.35,wall);box(-10.8,2,0,.35,4,22,wall);box(10.8,2,0,.35,4,22,wall);box(0,2,10.8,22,4,.35,wall);
-box(-3,2,-3,.22,4,8,wall);box(4,2,2,.22,4,8,wall);box(0,2,4,6,4,.22,wall);
-// ceiling beams / lights
-for(let x=-8;x<=8;x+=4){box(x,4.08,0,.12,.14,21,dark)}
-for(const [x,z] of [[-6,-6],[5,-6],[-6,6],[6,6]]){const lamp=new THREE.PointLight(0xffdca8,24,11);lamp.position.set(x,3.6,z);scene.add(lamp);box(x,3.88,z,.6,.12,.6,cream)}
-// furnishings and hiding places
-box(-7,.65,-7,2.4,1.3,1.1,wood);box(-7,1.42,-7,2.5,.12,1.2,dark); // kitchen cabinet
-box(-8,.9,-3,1.4,1.8,1.2,metal);box(7,.55,-7,2.8,1.1,1.5,wood); // bed
-box(7,1.18,-7,2.7,.18,1.4,cream);
-box(7,.85,7,2.8,1.7,.35,wood);box(5.7,.85,7.9,.35,1.7,wood);box(8.3,.85,7.9,.35,1.7,wood); // wardrobe
-box(-6,.65,7,3,.7,1.2,mat(0x68716d));box(-6,1.05,7,3,.12,1.2,cream); // sofa
-box(0,.9,-8,1.5,1.8,.5,wood);box(0,1.85,-8,1.5,.12,.5,dark);
-for(let i=0;i<5;i++){box(-9+i*.42,.25,0,.32,.5,.32,wood)}
-// windows
-for(const [x,z] of [[-10.58,-6],[-10.58,6],[10.58,-5],[10.58,6]])box(x,2.3,z,.08,1.3,2.2,mat(0x8db8c7,.2));
-// Selectable 3D characters: Fadi in his black hooded outfit and Sundus in ivory hijab/pink outfit.
-const player=new THREE.Group();scene.add(player);player.position.set(0,0,7.8);
-function mesh(g,m,parent,x,y,z){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-function buildAvatar(kind){
- const female=kind==='sundus',rig=new THREE.Group(),torso=new THREE.Group();
- rig.add(torso);torso.position.y=1.08;
- const skin=mat(female?0xd9a98e:0xb77c5c,.68),
- cloth=mat(female?0xd98f9d:0x171b22,.82),
- pants=mat(female?0xd98f9d:0x262a30,.88),
- hood=mat(female?0xe9dfd0:0x10151b,.9),
- shoe=mat(female?0xe9e3da:0x30343a,.72),
- dark=mat(0x211916,.48),white=mat(0xf0e9df,.5),iris=mat(0x49372c,.3);
- const sphere=(parent,x,y,z,sx,sy,sz,m)=>{const o=mesh(new THREE.SphereGeometry(1,32,24),m,parent,x,y,z);o.scale.set(sx,sy,sz);return o};
- // torso and waist: natural adult proportions, 1.82 m total height
- const chest=mesh(new THREE.CapsuleGeometry(.245,.43,10,20),cloth,torso,0,.02,0);chest.scale.set(1.05,1,.78);
- mesh(new THREE.CylinderGeometry(.19,.22,.22,24),pants,torso,0,-.31,0);
- // neck and articulated head
- const neck=mesh(new THREE.CylinderGeometry(.075,.09,.16,18),skin,torso,0,.31,0);
- const head=new THREE.Group();head.position.set(0,.52,-.005);torso.add(head);
- sphere(head,0,.015,0,.172,.215,.16,skin);
- // cheeks, chin, nose and ears make the face readable at game distance
- sphere(head,-.115,-.045,-.004,.055,.075,.09,skin);sphere(head,.115,-.045,-.004,.055,.075,.09,skin);
- sphere(head,0,-.105,-.035,.09,.065,.09,skin);
- sphere(head,0,-.015,-.151,.027,.052,.035,skin);
- for(const side of [-1,1]){
-  sphere(head,side*.174,.005,0,.035,.065,.045,skin);
-  sphere(head,side*.064,.045,-.143,.031,.023,.012,white);
-  sphere(head,side*.064,.045,-.155,.014,.016,.009,iris);
-  sphere(head,side*.064,.045,-.163,.007,.009,.005,dark);
-  const brow=mesh(new THREE.BoxGeometry(.067,.012,.018),dark,head,side*.064,.086,-.148);brow.rotation.z=side*-.08;
- }
- const mouth=mesh(new THREE.BoxGeometry(.07,.009,.012),mat(0x744a43),head,0,-.145,-.143);
- // hairstyle / hijab silhouette
- if(female){
-  const scarf=mesh(new THREE.SphereGeometry(.205,32,24),hood,head,0,.075,.012);scarf.scale.set(1.08,1.1,1.02);
-  const front=mesh(new THREE.CapsuleGeometry(.185,.16,8,18),hood,head,0,-.045,.075);front.scale.set(1,.95,.7);
-  const drape=mesh(new THREE.CapsuleGeometry(.205,.55,8,18),hood,torso,0,-.08,.14);drape.scale.set(1.13,1,.72);
-  const tunic=mesh(new THREE.CylinderGeometry(.24,.43,.72,32),cloth,rig,0,.49,0);tunic.position.y=.48;
- }else{
-  const hair=mesh(new THREE.SphereGeometry(.18,28,20),hood,head,0,.135,.015);hair.scale.set(1.04,.62,1.02);
-  const fringe=mesh(new THREE.BoxGeometry(.25,.055,.08),hood,head,0,.095,-.12);
-  const jacket=mesh(new THREE.BoxGeometry(.49,.12,.19),hood,torso,0,-.22,.015);
- }
- // shoulder, elbow, wrist, hip, knee and ankle pivots form a lightweight skeleton
- const arms=[],legs=[],knees=[],elbows=[];
- for(const side of [-1,1]){
-  const shoulder=new THREE.Group();shoulder.position.set(side*.285,.19,0);torso.add(shoulder);arms.push(shoulder);
-  sphere(shoulder,0,0,0,.105,.11,.105,cloth);
-  mesh(new THREE.CapsuleGeometry(.082,.27,8,14),cloth,shoulder,0,-.19,0);
-  const elbow=new THREE.Group();elbow.position.y=-.36;shoulder.add(elbow);elbows.push(elbow);
-  sphere(elbow,0,0,0,.075,.075,.075,cloth);
-  mesh(new THREE.CapsuleGeometry(.068,.22,8,14),cloth,elbow,0,-.15,0);
-  const hand=mesh(new THREE.SphereGeometry(.073,24,18),skin,elbow,0,-.31,-.005);hand.scale.set(.9,1.15,.72);
-  for(let finger=0;finger<4;finger++){const f=mesh(new THREE.CapsuleGeometry(.012,.052,4,8),skin,elbow,(finger-1.5)*.026,-.365,-.012);f.rotation.z=(finger-1.5)*-.13;}
-  const thumb=mesh(new THREE.CapsuleGeometry(.014,.045,4,8),skin,elbow,side*.065,-.315,-.005);thumb.rotation.z=side*.75;
-  const hip=new THREE.Group();hip.position.set(side*.125,-.34,0);rig.add(hip);legs.push(hip);
-  mesh(new THREE.CapsuleGeometry(.105,.28,8,14),pants,hip,0,-.19,0);
-  const knee=new THREE.Group();knee.position.y=-.37;hip.add(knee);knees.push(knee);
-  sphere(knee,0,0,0,.09,.085,.09,pants);
-  mesh(new THREE.CapsuleGeometry(.078,.27,8,14),pants,knee,0,-.17,0);
-  mesh(new THREE.BoxGeometry(.19,.095,.34),shoe,knee,0,-.34,-.065);
- }
- return {rig,torso,arms,legs,knees,elbows,head};
-}
-const fadi=buildAvatar('fadi'),sundus=buildAvatar('sundus');player.add(fadi.rig,sundus.rig);sundus.rig.visible=false;
-let activeAvatar=fadi;
-const spots=[new THREE.Vector3(-7,0,-7),new THREE.Vector3(7,0,-7),new THREE.Vector3(7,0,7),new THREE.Vector3(-6,0,7),new THREE.Vector3(-8,0,-3)];
-for(const p of spots){const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.045,8,28),mat(0xe4bc70));ring.rotation.x=Math.PI/2;ring.position.set(p.x,.06,p.z);scene.add(ring)}
-let active=false,hidden=false,running=false,crouching=false,third=true,remaining=45,phase=0,velY=0;
-let cameraYaw=0,cameraPitch=.32,draggingCamera=false,lastTouchX=0,lastTouchY=0,moveBlend=0,walkClock=0;
-renderer.domElement.addEventListener('pointerdown',e=>{if(e.target.closest?.('#stick,.actions,.center'))return;draggingCamera=true;lastTouchX=e.clientX;lastTouchY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
-renderer.domElement.addEventListener('pointermove',e=>{if(!draggingCamera)return;const dx=e.clientX-lastTouchX,dy=e.clientY-lastTouchY;lastTouchX=e.clientX;lastTouchY=e.clientY;cameraYaw-=dx*.009;cameraPitch=THREE.MathUtils.clamp(cameraPitch-dy*.004,-.15,1.05)});
-const stopCameraDrag=()=>draggingCamera=false;renderer.domElement.addEventListener('pointerup',stopCameraDrag);renderer.domElement.addEventListener('pointercancel',stopCameraDrag);
-const keys={x:0,y:0};let joy=false,joyId=null,startX=0,startY=0;
-const raycaster=new THREE.Raycaster();
-const cameraTarget=new THREE.Vector3(),cameraDesired=new THREE.Vector3(),cameraDir=new THREE.Vector3();
-const solidRects=[
- {x:-3,z:-3,w:.5,d:8},{x:4,z:2,w:.5,d:8},{x:0,z:4,w:6,d:.5},
- {x:-7,z:-7,w:2.8,d:1.5},{x:-8,z:-3,w:1.8,d:1.6},
- {x:7,z:-7,w:3.1,d:1.8},{x:7,z:7,w:3.1,d:1.0},
- {x:-6,z:7,w:3.3,d:1.5},{x:0,z:-8,w:1.8,d:.9}
-];
-function collides(x,z){
- if(x < -9.65 || x > 9.65 || z < -9.65 || z > 9.65) return true;
- for(const r of solidRects) if(Math.abs(x-r.x)<r.w/2+.34 && Math.abs(z-r.z)<r.d/2+.34) return true;
- return false;
-}
-const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');
-stick.addEventListener('pointerdown',e=>{joy=true;joyId=e.pointerId;stick.setPointerCapture(joyId);startX=e.clientX;startY=e.clientY;moveJoy(e)});stick.addEventListener('pointermove',e=>{if(joy&&e.pointerId===joyId)moveJoy(e)});function moveJoy(e){let dx=e.clientX-startX,dy=e.clientY-startY,l=Math.hypot(dx,dy),k=Math.min(38,l),a=Math.atan2(dy,dx);knob.style.transform=`translate(${Math.cos(a)*k}px,${Math.sin(a)*k}px)`;keys.x=Math.cos(a)*Math.min(1,l/38);keys.y=Math.sin(a)*Math.min(1,l/38)}function resetJoy(){joy=false;keys.x=keys.y=0;knob.style.transform=''}stick.addEventListener('pointerup',resetJoy);stick.addEventListener('pointercancel',resetJoy);
-const runButton=document.querySelector('#run');runButton.addEventListener('pointerdown',e=>{e.preventDefault();running=true;runButton.classList.add('primary')});const stopRun=()=>{running=false;runButton.classList.remove('primary')};runButton.addEventListener('pointerup',stopRun);runButton.addEventListener('pointercancel',stopRun);runButton.addEventListener('pointerleave',stopRun);document.querySelector('#jump').onclick=()=>{if(player.position.y<.05)velY=.19};document.querySelector('#crouch').onclick=()=>{crouching=!crouching;document.querySelector('#crouch').classList.toggle('primary',crouching)};document.querySelector('#character').onclick=()=>{activeAvatar=activeAvatar===fadi?sundus:fadi;fadi.rig.visible=activeAvatar===fadi;sundus.rig.visible=activeAvatar===sundus;document.querySelector('#character').textContent=activeAvatar===fadi?'فادي ✓':'سندس ✓';document.querySelector('#hint').textContent=activeAvatar===fadi?'اخترت فادي':'اخترت سندس'};document.querySelector('#hide').onclick=()=>{if(hidden){hidden=false;player.visible=true;document.querySelector('#hint').textContent='خرجت من المخبأ — تحرّك بحذر'}else{let p=player.position;let near=spots.some(s=>Math.hypot(s.x-p.x,s.z-p.z)<1.65);if(near){hidden=true;player.visible=false;document.querySelector('#hint').textContent='أنت مختبئ الآن… لا تتحرك!'}else document.querySelector('#hint').textContent='اقترب من إحدى دوائر المخابئ الذهبية أولاً'}};
-document.querySelector('#look').onclick=()=>{third=!third;document.querySelector('#hint').textContent=third?'كاميرا خلفية — اسحب الشاشة للدوران 360°':'كاميرا قريبة — اسحب الشاشة لتغيير الاتجاه'};
-document.querySelector('#start').onclick=()=>{document.querySelector('#intro').classList.add('hidden');active=true};
-const timer=document.querySelector('#timer'),phaseLabel=document.querySelector('#phase');let last=performance.now(),elapsed=0;
-function tick(now){requestAnimationFrame(tick);const dt=Math.min((now-last)/1000,.04);last=now;if(active){elapsed+=dt;if(elapsed>1){elapsed=0;remaining--;if(remaining<=0){phase=1-phase;remaining=phase?90:45;phaseLabel.textContent=phase?'وقت البحث':'وقت الاختباء';document.querySelector('#hint').textContent=phase?'انتهى وقت الاختباء… بدأت المطاردة!':'جولة جديدة — اختبئ بسرعة!'}}timer.textContent='00:'+String(remaining).padStart(2,'0');
-if(!hidden){
- const speed=crouching?1.45:(running?6.2:3.25);
- const forward=new THREE.Vector3(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
- const right=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
- const dx=(forward.x*(-keys.y)+right.x*keys.x)*speed*dt;
- const dz=(forward.z*(-keys.y)+right.z*keys.x)*speed*dt;
- const nx=player.position.x+dx,nz=player.position.z+dz;
- if(!collides(nx,player.position.z)) player.position.x=nx;
- if(!collides(player.position.x,nz)) player.position.z=nz;
- velY-=.35;player.position.y=Math.max(0,player.position.y+velY);if(player.position.y===0)velY=0;
- const moveAmount=Math.min(1,Math.hypot(keys.x,keys.y));moveBlend+=(moveAmount-moveBlend)*(1-Math.exp(-12*dt));if(moveAmount>.08)player.rotation.y=Math.atan2(-dx,-dz);walkClock+=dt*(running?14:8);const gait=Math.sin(walkClock)*moveBlend;const stride=crouching?.2:(running?1.02:.72);activeAvatar.legs[0].rotation.x=gait*stride;activeAvatar.legs[1].rotation.x=-gait*stride;activeAvatar.knees[0].rotation.x=Math.max(0,-gait)*(.55+(running?.42:0));activeAvatar.knees[1].rotation.x=Math.max(0,gait)*(.55+(running?.42:0));activeAvatar.arms[0].rotation.x=-gait*(running?.82:.55);activeAvatar.arms[1].rotation.x=gait*(running?.82:.55);activeAvatar.elbows[0].rotation.x=running?-.48:-.12;activeAvatar.elbows[1].rotation.x=running?-.48:-.12;activeAvatar.torso.rotation.z=keys.x*.07*moveBlend;activeAvatar.torso.position.y=1.12+Math.abs(gait)*.035;activeAvatar.torso.rotation.x=(running?-.12:0)+(crouching?.28:0);activeAvatar.head.rotation.y=Math.sin(now*.0007)*.035;activeAvatar.head.rotation.x=Math.sin(now*.0009)*.018;
-}
-}
-cameraTarget.set(player.position.x,player.position.y+1.35,player.position.z);
-if(third){
- cameraDesired.set(
-  player.position.x+Math.sin(cameraYaw)*4.25,
-  player.position.y+2.35+cameraPitch,
-  player.position.z+Math.cos(cameraYaw)*4.25
- );
- cameraDir.copy(cameraDesired).sub(cameraTarget);
- const desiredDistance=cameraDir.length();cameraDir.normalize();
- raycaster.set(cameraTarget,cameraDir);raycaster.far=desiredDistance;
- const hits=raycaster.intersectObjects(scene.children,true).filter(h=>{
-  let node=h.object;while(node){if(node===player)return false;node=node.parent}return true;
- });
- const safeDistance=hits.length?Math.max(1.05,hits[0].distance-.32):desiredDistance;
- cameraDesired.copy(cameraTarget).addScaledVector(cameraDir,safeDistance);
- camera.position.lerp(cameraDesired,1-Math.exp(-12*dt));
- camera.lookAt(cameraTarget);
-}else{
- cameraDesired.set(player.position.x,player.position.y+1.7,player.position.z);
- camera.position.lerp(cameraDesired,1-Math.exp(-15*dt));
- camera.lookAt(player.position.x-Math.sin(cameraYaw)*4,player.position.y+1.7,player.position.z-Math.cos(cameraYaw)*4);
-}
-renderer.render(scene,camera)}
-requestAnimationFrame(tick);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script></body></html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#111318">
+<title>الطميمة | إعادة البناء</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#111318;color:#f5eee2;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,#3b3024 0,#17191c 48%,#0d0f12 100%)}
+main{width:min(100%,560px);text-align:center;padding:42px 28px;border:1px solid #c9a96b55;border-radius:26px;background:#15191fe8;box-shadow:0 24px 80px #0009}
+h1{margin:0;color:#e5c486;font-size:clamp(42px,10vw,64px);letter-spacing:1px}
+p{margin:14px auto 0;max-width:430px;color:#d4d0c8;line-height:2;font-size:15px}
+small{display:block;margin-top:26px;color:#9c927f;font-size:11px;letter-spacing:2px}
+</style>
+</head>
+<body><main><h1>الطميمة</h1><p>نعيد بناء اللعبة من الصفر. النسخة الجديدة ستُبنى على المرجع البصري الذي سترسله، مع إعادة تصميم الشخصيات والبيت والحركة بالكامل.</p><small>إصدار جديد قيد البناء</small></main></body>
+</html>
