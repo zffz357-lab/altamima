@@ -304,15 +304,8 @@ $("checkpointBtn").onclick=()=>saveCheckpoint(true);window.addEventListener("bef
 function tick(t){if(roomCode&&Date.now()-lastCheckpointSave>5000)saveCheckpoint(false);const dx=me.targetX-me.x,dy=me.targetY-me.y,d=Math.hypot(dx,dy);if(d>2){const step=Math.min(d,2.8);me.x+=dx/d*step;me.y+=dy/d*step;recordTrail(mapTrailMe,me);me.walk+=.12;if(soundOn&&t-lastFootstep>520){lastFootstep=t;playSfx("step")}if(channel&&t-lastSend>75){lastSend=t;channel.send({type:"broadcast",event:"move",payload:{id:playerId,x:me.x,y:me.y,name:playerName}})}}draw();requestAnimationFrame(tick)}
 requestAnimationFrame(tick);try{const saved=localStorage.getItem("campaign-"+roomCode);if(saved&&campaign.level===1&&campaign.step===0)campaign=JSON.parse(saved)}catch{}chapterObjects();refreshCampaign();updateObjective();renderPlayers();
 
-/* Restore a saved room safely after a browser reload or app switch. */
-(()=>{
- let savedCode="",savedId="",savedName="";
- try{savedCode=localStorage.getItem("mpcode")||sessionStorage.getItem("mpcode")||"";savedId=localStorage.getItem("mpid")||sessionStorage.getItem("mpid")||"";savedName=localStorage.getItem("mpname")||"";}catch{}
- let restoringRoom=false; const restore=(code,id,name)=>{if(!code||!id||!name||roomCode||restoringRoom)return;restoringRoom=true;try{sessionStorage.setItem("mpid",id);sessionStorage.setItem("mpcode",code)}catch{}selectCharacter(name);enterRoom(code,false,true).finally(()=>{restoringRoom=false})};
- if(savedCode&&savedId&&savedName){setTimeout(()=>restore(savedCode,savedId,savedName),250)}
- window.addEventListener("pageshow",()=>{if(!roomCode){let c="",id="",n="";try{c=localStorage.getItem("mpcode")||"";id=localStorage.getItem("mpid")||"";n=localStorage.getItem("mpname")||""}catch{}restore(c,id,n)}});
- document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){saveCheckpoint(false);try{if(roomCode){localStorage.setItem("mpcode",roomCode);localStorage.setItem("mpid",playerId);localStorage.setItem("mpname",playerName)}}catch{}}});
-})();
+/* The player enters the shared lobby with one deliberate tap. */
+(()=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){saveCheckpoint(false);try{if(roomCode){localStorage.setItem('mpcode',roomCode);localStorage.setItem('mpid',playerId);localStorage.setItem('mpname',playerName)}}catch{}}});})();;
 
 </script>
 
