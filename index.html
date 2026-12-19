@@ -36,11 +36,14 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 .panel{width:min(440px,100%);border:1px solid #d9c08b44;background:linear-gradient(145deg,rgba(37,54,57,.97),rgba(15,27,35,.98));border-radius:26px;padding:25px;box-shadow:0 25px 90px #0009;text-align:center}.sigil{width:64px;height:64px;margin:0 auto 15px;border-radius:22px;display:grid;place-items:center;border:1px solid #d9bd8055;background:linear-gradient(145deg,#8d7955,#38494a);font-size:29px;color:#fff0c8;box-shadow:0 0 45px #d6b77724}.panel h1{font-size:26px;margin:0 0 7px}.panel p{color:#b8c5c2;font-size:13px;line-height:1.8;margin:0 0 18px}.panel input{width:100%;padding:14px;border:1px solid #ffffff25;background:#ffffff0c;color:white;border-radius:13px;margin:6px 0;outline:none;text-align:center}.primary{width:100%;border:0;border-radius:13px;padding:14px;background:linear-gradient(120deg,#e5ca91,#b48d55);color:#172127;font-weight:900;margin-top:8px}.secondary{border:1px solid #ffffff24;background:#ffffff0b;border-radius:12px;padding:11px 14px;margin-top:8px;width:100%}.tiny{font-size:10px!important;color:#839596!important;margin-top:12px!important}
 #puzzle{position:absolute;z-index:15;inset:0;display:none;place-items:center;background:#061015a8;backdrop-filter:blur(9px);padding:18px}#puzzle.show{display:grid}.puzzlePanel{width:min(360px,100%);padding:22px;border:1px solid #d9bd8060;border-radius:22px;background:#172a30;text-align:center}.runes{display:flex;gap:10px;justify-content:center;margin:18px 0}.rune{width:66px;height:66px;border-radius:17px;border:1px solid #e1c68b55;background:#ffffff0b;font-size:26px}.rune:active{transform:scale(.95)}.toast{position:absolute;z-index:30;top:50%;left:50%;transform:translate(-50%,-50%);padding:12px 18px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:.25s}.toast.show{opacity:1}
 @media(max-width:600px){.brand{padding:8px 11px}.brand b{font-size:14px}.roomtag{font-size:10px}.bottom{bottom:calc(10px + env(safe-area-inset-bottom,0px))}.chatbox{bottom:calc(62px + env(safe-area-inset-bottom,0px))}}
+
+#horrorDark{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(circle 145px at var(--lamp-x,50%) var(--lamp-y,55%),transparent 0,rgba(0,0,0,.12) 58%,rgba(0,0,0,.98) 100%);}
+#horrorDark.active{opacity:1}#horrorTimer{position:absolute;z-index:6;top:70px;left:50%;transform:translateX(-50%);display:none;padding:7px 13px;border-radius:99px;background:#170d0ddd;border:1px solid #b88b65;color:#ffe0bd;font-size:12px;font-weight:800;pointer-events:none}#horrorTimer.show{display:block}#horrorFlash{position:absolute;inset:0;z-index:4;background:#e8e1d0;opacity:0;pointer-events:none}#horrorFlash.hit{animation:horrorHit .22s ease-out}@keyframes horrorHit{0%{opacity:.45}100%{opacity:0}}
 </style>
 </head>
 <body>
 <div id="stage">
-<canvas id="world"></canvas><div class="vignette"></div>
+<canvas id="world"></canvas><div class="vignette"></div><div id="horrorDark"></div><div id="horrorFlash"></div><div id="horrorTimer"></div>
 <div class="topbar"><div class="brand"><b>الممرّ <span style="color:#d8b879">✦</span></b><small>مغامرة لشخصين · LIVE CO-OP</small></div><div class="topright"><div class="roomtag" id="roomTag">بدون غرفة</div><button class="iconbtn" id="soundBtn" title="الصوت">♫</button></div></div>
 <div class="bottom"><div class="playerchips" id="players"><span class="chip">بانتظار اللاعبين</span></div><div class="bottomActions"><button class="miniAction" id="mapBtn">🗺️ الخريطة</button><button class="miniAction" id="stageBtn">📜 المرحلة</button><button class="chatToggle" id="chatToggle">الدردشة ✦</button></div></div>
 <div class="chatbox" id="chatbox"><div class="chathead"><span>حديث بيناتكم</span><button id="closeChat" style="background:none;border:0;color:#d9c08b">✕</button></div><div class="messages" id="messages"><div class="msg"><small>دليل الممرّ</small>أهلاً بكما. الطريق لا ينفتح إلا بالتعاون.</div></div><form class="chatform" id="chatForm"><input id="chatInput" maxlength="180" placeholder="اكتب رسالة..." autocomplete="off"><button>إرسال</button></form></div>
@@ -211,5 +214,60 @@ $("mapBtn").onclick=()=>{$("mapPanel").style.display="grid";updateMap()};$("clos
 
 function tick(t){const dx=me.targetX-me.x,dy=me.targetY-me.y,d=Math.hypot(dx,dy);if(d>2){const step=Math.min(d,2.8);me.x+=dx/d*step;me.y+=dy/d*step;recordTrail(mapTrailMe,me);me.walk+=.12;if(soundOn&&t-lastFootstep>520){lastFootstep=t;playSfx("step")}if(channel&&t-lastSend>75){lastSend=t;channel.send({type:"broadcast",event:"move",payload:{id:playerId,x:me.x,y:me.y,name:playerName}})}}draw();requestAnimationFrame(tick)}
 requestAnimationFrame(tick);try{const saved=localStorage.getItem("campaign-"+roomCode);if(saved&&campaign.level===1&&campaign.step===0)campaign=JSON.parse(saved)}catch{}chapterObjects();refreshCampaign();updateObjective();renderPlayers();
+</script>
+
+<script>
+/* Horror chapter events: blackout, flashlight search and synchronized scares */
+(()=>{
+ const dark=$("horrorDark"),timer=$("horrorTimer"),flash=$("horrorFlash");
+ const horrorLevels=[3,7,12,17];
+ let activeLevel=0,blackoutUntil=0,flashlight=false,lastScare=0,nextScare=0,lampAdded=false;
+ const originalInteract=interact;
+ function addLamp(){
+   objects=objects.filter(o=>o.id!=="horrorLamp");
+   const s=chapters[campaign.level-1];
+   const x=Math.max(180,Math.min(1650,s.x+260)),y=Math.max(180,Math.min(1050,s.y-190));
+   if(!flashlight)objects.push({id:"horrorLamp",x,y,w:92,h:90,type:"horrorLamp",label:"مصباح يدوي",desc:"مصباح قديم… يمكن أن ينقذكما في الظلام."});
+   lampAdded=true;
+ }
+ interact=function(){
+   if(nearby&&nearby.id==="horrorLamp"){
+     flashlight=true;campaign.items.push("مصباح يدوي");syncCampaign();playSfx("unlock");toast("لقيتوا المصباح! صار معكم ضوء محدود 🔦");return;
+   }
+   return originalInteract();
+ };
+ function startBlackout(){
+   blackoutUntil=Date.now()+30000;flashlight=false;addLamp();nextScare=Date.now()+4500;
+   toast("انقطعت الكهرباء! فتشوا عن المصباح… أمامكم 30 ثانية!");playSfx("pan");
+ }
+ function scare(now){
+   if(now<nextScare||now-lastScare<3500)return;
+   lastScare=now;nextScare=now+6500+Math.random()*6500;
+   flash.classList.remove("hit");void flash.offsetWidth;flash.classList.add("hit");
+   const sounds=["pan","splash","laugh"];playSfx(sounds[Math.floor(Math.random()*sounds.length)]);
+   const lines=["سمعتوا صوت زجاج انكسر قريب منكم؟!","في شيء تحرّك بطرف الغرفة…","باب انضرب بقوة خلفكم!","خطوات… بس ما في حدا ظاهر!"];
+   toast(lines[Math.floor(Math.random()*lines.length)]);
+ }
+ function frame(){
+   const now=Date.now(),lvl=campaign.level||1;
+   if(horrorLevels.includes(lvl)&&lvl!==activeLevel){activeLevel=lvl;startBlackout()}
+   if(!horrorLevels.includes(lvl))activeLevel=0;
+   const on=blackoutUntil>now;
+   dark.classList.toggle("active",on);
+   if(on){
+     const r=$("world").getBoundingClientRect();
+     const px=Math.max(0,Math.min(r.width,(me.x-camera.x)/worldW*r.width));
+     const py=Math.max(0,Math.min(r.height,(me.y-camera.y)/worldH*r.height));
+     const radius=flashlight?215:82;
+     dark.style.background="radial-gradient(circle "+radius+"px at "+px+"px "+py+"px, transparent 0, rgba(0,0,0,.28) 62%, rgba(0,0,0,.99) 100%)";
+     timer.classList.add("show");
+     timer.textContent="⚡ انقطاع الكهرباء · "+Math.ceil((blackoutUntil-now)/1000)+" ثانية";
+     if(now>=nextScare)scare(now);
+     if(now>=blackoutUntil){timer.classList.remove("show");toast(flashlight?"رجعت الكهرباء… أحسنتم بالعثور على المصباح!":"رجعت الكهرباء! كملوا اللغز.");}
+   }else{timer.classList.remove("show");}
+   requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+})();
 </script>
 </body></html>
