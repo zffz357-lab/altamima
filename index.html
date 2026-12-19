@@ -6,8 +6,8 @@
 <header class="top"><div><div class="brand">لعبة <span>الطميمة</span></div><div class="sub">اختبئ بذكاء… واكتشف المكان</div></div><div class="pill" id="phaseTag">اختيار البيت</div></header>
 <section id="home"><div class="hero"><h1>اختاروا بيت الجولة</h1><p>ثلاث خرائط مختلفة، وكل خريطة بغرفها وأثاثها وزواياها. كل كبسة بتفتح تفتيشاً جديداً.</p></div><div class="grid" id="houses">
 <button class="house" style="--photo:url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=85')" data-house="0"><div><h3>البيت العصري</h3><p>صالون مفتوح · مطبخ جزيرة · جناح نوم · مكتب · شرفة</p><span class="choose">اختيار البيت</span></div></button>
-<button class="house" style="--photo:url('https://images.unsplash.com/photo-6538895?auto=format&fit=crop&w=1400&q=85')" data-house="1"><div><h3>بيت العائلة</h3><p>صالون عائلي · مطبخ واسع · غرف أطفال · نوم رئيسية · مخزن</p><span class="choose">اختيار البيت</span></div></button>
-<button class="house" style="--photo:url('https://images.unsplash.com/photo-19966793?auto=format&fit=crop&w=1400&q=85')" data-house="2"><div><h3>البيت الريفي</h3><p>غرفة مدفأة · مطبخ خشبي · علّية · نوم · غرفة شتوية</p><span class="choose">اختيار البيت</span></div></button>
+<button class="house" style="--photo:url('https://images.pexels.com/photos/19966793/pexels-photo-19966793.jpeg?auto=compress&cs=tinysrgb&w=1400')" data-house="1"><div><h3>بيت العائلة</h3><p>صالون عائلي · مطبخ واسع · غرف أطفال · نوم رئيسية · مخزن</p><span class="choose">اختيار البيت</span></div></button>
+<button class="house" style="--photo:url('https://images.pexels.com/photos/8583536/pexels-photo-8583536.jpeg?auto=compress&cs=tinysrgb&w=1400')" data-house="2"><div><h3>البيت الريفي</h3><p>غرفة مدفأة · مطبخ خشبي · علّية · نوم · غرفة شتوية</p><span class="choose">اختيار البيت</span></div></button>
 </div><div class="notice section">ملاحظة: هذه نسخة تأسيسية للخرائط التفاعلية. لكل غرفة صورة مستقلة، وفوقها مناطق تفاعلية لتفتيش قطع الأثاث وفتح أماكن الاختباء.</div></section>
 <section id="game" class="hidden"><div class="bar"><div><div id="houseTitle" style="font-weight:850"></div><div class="status" id="roleText"></div></div><div class="bar" style="gap:8px"><span class="timer" id="clock">00:40</span><div class="progress"><span id="timebar"></span></div><span class="pill" id="tries">40 ثانية</span></div></div>
 <div class="roomnav" id="roomnav"></div><div class="roomInfo" id="roomInfo"></div><div class="scene" id="scene"><img id="sceneImg" alt="صورة الغرفة"><div class="sceneLabel" id="sceneLabel"></div></div>
@@ -18,7 +18,7 @@
 const img=id=>'https://images.pexels.com/photos/'+id+'/pexels-photo-'+id+'.jpeg?auto=compress&cs=tinysrgb&w=2000';
 const homes=[
 {name:'البيت العصري',rooms:[
-{id:'living',title:'غرفة المعيشة',desc:'كنب واسع ومكتبة وتفاصيل كثيرة',photo:img('1600210492486-724fe5c67fb0'),objects:[
+{id:'living',title:'غرفة المعيشة',desc:'كنب واسع ومكتبة وتفاصيل كثيرة',photo:'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2000&q=88',objects:[
 {id:'sofa',name:'الكنبة الكبيرة',x:28,y:63,w:27,h:35,action:'افحص جوانب الكنبة والوسائد',spots:['بين وسائد الكنبة','خلف الكنبة','تحت طرف الكنبة']},
 {id:'tv',name:'مكتبة التلفاز',x:76,y:54,w:23,h:45,action:'افتح أدراج المكتبة',spots:['داخل الدرج السفلي','خلف وحدة التلفاز','بين رفوف المكتبة']},
 {id:'curtain',name:'الستائر',x:9,y:42,w:15,h:66,action:'أزح الستارة وتفحّص الزاوية',spots:['خلف الستارة اليمنى','بين الستارة والنافذة']},
