@@ -79,7 +79,7 @@ let objects=[
 function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2100)}
 function showOverlay(id){$(id).classList.remove("hidden")}function hideOverlay(id){$(id).classList.add("hidden")}
 function randName(){return "لاعب-"+Math.floor(10+Math.random()*89)}
-async function enterRoom(code,isCreate){
+async function enterRoom(code,isCreate,isRestore=false){
  if(!selectedCharacter){toast("اختار أولاً: فادي أو سندس");return;} playerName=selectedCharacter;
  try{
   let result;
@@ -92,7 +92,7 @@ async function enterRoom(code,isCreate){
   me.x=slot===1?790:1040;me.y=slot===1?660:740;me.targetX=me.x;me.targetY=me.y;restoreCheckpoint(false);
   $("roomTag").textContent=roomCode;
   hideOverlay("lobby");
-  if(isCreate){$("shareCode").textContent=roomCode;showOverlay("waiting");}
+  if(isCreate||(isRestore&&slot===1)){$("shareCode").textContent=roomCode;showOverlay("waiting");}
   await connectChannel();
  }catch(e){toast("ما زبط الاتصال: "+(e.message||"تحقق من الكود وحاول مرة ثانية"));console.error(e)}
 }
@@ -309,7 +309,7 @@ requestAnimationFrame(tick);try{const saved=localStorage.getItem("campaign-"+roo
  const invitedRole=params.get("role")==="sondos"?"سندس":(params.get("role")==="fadi"?"فادي":"");
  let savedCode="",savedId="",savedName="";
  try{savedCode=localStorage.getItem("mpcode")||sessionStorage.getItem("mpcode")||"";savedId=localStorage.getItem("mpid")||sessionStorage.getItem("mpid")||"";savedName=localStorage.getItem("mpname")||"";}catch{}
- const restore=(code,id,name)=>{if(!code||!id||!name||roomCode)return;try{sessionStorage.setItem("mpid",id);sessionStorage.setItem("mpcode",code)}catch{}selectCharacter(name);enterRoom(code,false)};
+ let restoringRoom=false; const restore=(code,id,name)=>{if(!code||!id||!name||roomCode||restoringRoom)return;restoringRoom=true;try{sessionStorage.setItem("mpid",id);sessionStorage.setItem("mpcode",code)}catch{}selectCharacter(name);enterRoom(code,false,true).finally(()=>{restoringRoom=false})};
  if(inviteCode){selectCharacter(invitedRole||"سندس");$("joinCode").value=inviteCode;setTimeout(()=>enterRoom(inviteCode,false),250)}
  else if(savedCode&&savedId&&savedName){setTimeout(()=>restore(savedCode,savedId,savedName),250)}
  window.addEventListener("pageshow",()=>{if(!roomCode){let c="",id="",n="";try{c=localStorage.getItem("mpcode")||"";id=localStorage.getItem("mpid")||"";n=localStorage.getItem("mpname")||""}catch{}restore(c,id,n)}});
