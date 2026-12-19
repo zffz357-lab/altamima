@@ -232,7 +232,7 @@ requestAnimationFrame(tick);try{const saved=localStorage.getItem("campaign-"+roo
  }
  interact=function(){
    if(nearby&&nearby.id==="horrorLamp"){
-     flashlight=true;campaign.items.push("مصباح يدوي");syncCampaign();playSfx("unlock");toast("لقيتوا المصباح! صار معكم ضوء محدود 🔦");return;
+     flashlight=true;objects=objects.filter(o=>o.id!=="horrorLamp");campaign.items.push("مصباح يدوي");syncCampaign();playSfx("unlock");toast("لقيتوا المصباح! صار معكم ضوء محدود 🔦");return;
    }
    return originalInteract();
  };
