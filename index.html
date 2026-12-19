@@ -77,7 +77,9 @@ function buildAvatar(kind){
   const elbow=new THREE.Group();elbow.position.y=-.36;shoulder.add(elbow);elbows.push(elbow);
   sphere(elbow,0,0,0,.075,.075,.075,cloth);
   mesh(new THREE.CapsuleGeometry(.068,.22,8,14),cloth,elbow,0,-.15,0);
-  const hand=mesh(new THREE.SphereGeometry(.073,24,18),skin,elbow,0,-.31,-.005);hand.scale.set(.9,1.15,.72);\n  for(let finger=0;finger<4;finger++){const f=mesh(new THREE.CapsuleGeometry(.012,.052,4,8),skin,elbow,(finger-1.5)*.026,-.365,-.012);f.rotation.z=(finger-1.5)*-.13;}\n  const thumb=mesh(new THREE.CapsuleGeometry(.014,.045,4,8),skin,elbow,side*.065,-.315,-.005);thumb.rotation.z=side*.75;
+  const hand=mesh(new THREE.SphereGeometry(.073,24,18),skin,elbow,0,-.31,-.005);hand.scale.set(.9,1.15,.72);
+  for(let finger=0;finger<4;finger++){const f=mesh(new THREE.CapsuleGeometry(.012,.052,4,8),skin,elbow,(finger-1.5)*.026,-.365,-.012);f.rotation.z=(finger-1.5)*-.13;}
+  const thumb=mesh(new THREE.CapsuleGeometry(.014,.045,4,8),skin,elbow,side*.065,-.315,-.005);thumb.rotation.z=side*.75;
   const hip=new THREE.Group();hip.position.set(side*.125,-.34,0);rig.add(hip);legs.push(hip);
   mesh(new THREE.CapsuleGeometry(.105,.28,8,14),pants,hip,0,-.19,0);
   const knee=new THREE.Group();knee.position.y=-.37;hip.add(knee);knees.push(knee);
