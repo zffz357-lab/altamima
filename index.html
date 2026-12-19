@@ -5,7 +5,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const root=document.querySelector('#scene'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9ca9ad);scene.fog=new THREE.Fog(0x9ca9ad,18,58);
 const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,100);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe5efff,0x6b5745,2));const sun=new THREE.DirectionalLight(0xffe2b4,2.3);sun.position.set(-8,14,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xe5efff,0x6b5745,2));const sun=new THREE.DirectionalLight(0xffe2b4,2.3);sun.position.set(-8,14,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=16;sun.shadow.camera.bottom=-16;sun.shadow.bias=-.00018;scene.add(sun);
 const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});const wall=mat(0xd6c8ad),floor=mat(0x80664d),dark=mat(0x493b31),wood=mat(0x765039),cream=mat(0xe5d9c3),metal=mat(0x555b60,.4);
 function box(x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
 box(0,-.18,0,22,.35,22,floor);
@@ -69,23 +69,23 @@ function buildAvatar(kind){
   const jacket=mesh(new THREE.BoxGeometry(.49,.12,.19),hood,torso,0,-.22,.015);
  }
  // shoulder, elbow, wrist, hip, knee and ankle pivots form a lightweight skeleton
- const arms=[],legs=[];
+ const arms=[],legs=[],knees=[],elbows=[];
  for(const side of [-1,1]){
   const shoulder=new THREE.Group();shoulder.position.set(side*.285,.19,0);torso.add(shoulder);arms.push(shoulder);
   sphere(shoulder,0,0,0,.105,.11,.105,cloth);
   mesh(new THREE.CapsuleGeometry(.082,.27,8,14),cloth,shoulder,0,-.19,0);
-  const elbow=new THREE.Group();elbow.position.y=-.36;shoulder.add(elbow);
+  const elbow=new THREE.Group();elbow.position.y=-.36;shoulder.add(elbow);elbows.push(elbow);
   sphere(elbow,0,0,0,.075,.075,.075,cloth);
   mesh(new THREE.CapsuleGeometry(.068,.22,8,14),cloth,elbow,0,-.15,0);
-  const hand=mesh(new THREE.SphereGeometry(.073,18,14),skin,elbow,0,-.31,-.005);hand.scale.set(.9,1.15,.72);
+  const hand=mesh(new THREE.SphereGeometry(.073,24,18),skin,elbow,0,-.31,-.005);hand.scale.set(.9,1.15,.72);\n  for(let finger=0;finger<4;finger++){const f=mesh(new THREE.CapsuleGeometry(.012,.052,4,8),skin,elbow,(finger-1.5)*.026,-.365,-.012);f.rotation.z=(finger-1.5)*-.13;}\n  const thumb=mesh(new THREE.CapsuleGeometry(.014,.045,4,8),skin,elbow,side*.065,-.315,-.005);thumb.rotation.z=side*.75;
   const hip=new THREE.Group();hip.position.set(side*.125,-.34,0);rig.add(hip);legs.push(hip);
   mesh(new THREE.CapsuleGeometry(.105,.28,8,14),pants,hip,0,-.19,0);
-  const knee=new THREE.Group();knee.position.y=-.37;hip.add(knee);
+  const knee=new THREE.Group();knee.position.y=-.37;hip.add(knee);knees.push(knee);
   sphere(knee,0,0,0,.09,.085,.09,pants);
   mesh(new THREE.CapsuleGeometry(.078,.27,8,14),pants,knee,0,-.17,0);
   mesh(new THREE.BoxGeometry(.19,.095,.34),shoe,knee,0,-.34,-.065);
  }
- return {rig,torso,arms,legs,head};
+ return {rig,torso,arms,legs,knees,elbows,head};
 }
 const fadi=buildAvatar('fadi'),sundus=buildAvatar('sundus');player.add(fadi.rig,sundus.rig);sundus.rig.visible=false;
 let activeAvatar=fadi;
@@ -127,7 +127,7 @@ if(!hidden){
  if(!collides(nx,player.position.z)) player.position.x=nx;
  if(!collides(player.position.x,nz)) player.position.z=nz;
  velY-=.35;player.position.y=Math.max(0,player.position.y+velY);if(player.position.y===0)velY=0;
- const moveAmount=Math.min(1,Math.hypot(keys.x,keys.y));moveBlend+=(moveAmount-moveBlend)*(1-Math.exp(-12*dt));if(moveAmount>.08)player.rotation.y=Math.atan2(-dx,-dz);walkClock+=dt*(running?14:8);const gait=Math.sin(walkClock)*moveBlend;activeAvatar.legs[0].rotation.x=gait*(crouching?.18:.78);activeAvatar.legs[1].rotation.x=-gait*(crouching?.18:.78);activeAvatar.arms[0].rotation.x=-gait*.62;activeAvatar.arms[1].rotation.x=gait*.62;activeAvatar.torso.rotation.z=keys.x*.07*moveBlend;activeAvatar.torso.position.y=1.12+Math.abs(gait)*.035;activeAvatar.torso.rotation.x=(running?-.09:0)+(crouching?.28:0);
+ const moveAmount=Math.min(1,Math.hypot(keys.x,keys.y));moveBlend+=(moveAmount-moveBlend)*(1-Math.exp(-12*dt));if(moveAmount>.08)player.rotation.y=Math.atan2(-dx,-dz);walkClock+=dt*(running?14:8);const gait=Math.sin(walkClock)*moveBlend;const stride=crouching?.2:(running?1.02:.72);activeAvatar.legs[0].rotation.x=gait*stride;activeAvatar.legs[1].rotation.x=-gait*stride;activeAvatar.knees[0].rotation.x=Math.max(0,-gait)*(.55+(running?.42:0));activeAvatar.knees[1].rotation.x=Math.max(0,gait)*(.55+(running?.42:0));activeAvatar.arms[0].rotation.x=-gait*(running?.82:.55);activeAvatar.arms[1].rotation.x=gait*(running?.82:.55);activeAvatar.elbows[0].rotation.x=running?-.48:-.12;activeAvatar.elbows[1].rotation.x=running?-.48:-.12;activeAvatar.torso.rotation.z=keys.x*.07*moveBlend;activeAvatar.torso.position.y=1.12+Math.abs(gait)*.035;activeAvatar.torso.rotation.x=(running?-.12:0)+(crouching?.28:0);activeAvatar.head.rotation.y=Math.sin(now*.0007)*.035;activeAvatar.head.rotation.x=Math.sin(now*.0009)*.018;
 }
 }
 cameraTarget.set(player.position.x,player.position.y+1.35,player.position.z);
