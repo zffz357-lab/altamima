@@ -152,13 +152,16 @@ const sceneThemes=[
 ];
 function sceneNow(){return sceneThemes[Math.max(0,Math.min(19,(campaign.level||1)-1))]}
 function drawFloor(){
- // أرضية موحدة وواضحة لكل المراحل؛ بلا غابات أو مياه أو مؤثرات تحجب الرؤية.
- ctx.fillStyle="#65736b";
- ctx.fillRect(0,0,worldW,worldH);
- ctx.strokeStyle="#ffffff12";
- ctx.lineWidth=2;
+ // أرضية مفتوحة بملمس حجري هادئ؛ لا أشجار ولا مياه ولا عناصر تحجب الشخصيات.
+ const floor=ctx.createLinearGradient(0,0,worldW,worldH);
+ floor.addColorStop(0,"#748078");floor.addColorStop(.52,"#68766e");floor.addColorStop(1,"#596960");
+ ctx.fillStyle=floor;ctx.fillRect(0,0,worldW,worldH);
+ // بلاطات واسعة بخطوط رفيعة جداً لتوضيح الاتجاه من دون تشتيت.
+ ctx.strokeStyle="#f4f0df0d";ctx.lineWidth=2;
  for(let x=80;x<worldW;x+=160){ctx.beginPath();ctx.moveTo(x,50);ctx.lineTo(x,worldH-50);ctx.stroke()}
  for(let y=80;y<worldH;y+=140){ctx.beginPath();ctx.moveTo(50,y);ctx.lineTo(worldW-50,y);ctx.stroke()}
+ // إطار داخلي ناعم يعطي المشهد شكلاً مرتباً ويبقي كامل مساحة اللعب مكشوفة.
+ ctx.strokeStyle="#e8d6ad22";ctx.lineWidth=3;ctx.strokeRect(34,34,worldW-68,worldH-68);
 }
 function drawWalls(){
  // حدود خفيفة فقط لتحديد مساحة اللعب دون جدران أو عناصر بصرية كبيرة.
