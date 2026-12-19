@@ -115,8 +115,8 @@ function showChatBubble(name,text){const b=document.createElement("div");b.class
 $("chatForm").addEventListener("submit",e=>{e.preventDefault();const text=$("chatInput").value.trim();if(!text||!channel)return;$("chatInput").value="";addMessage(playerName,text,true);showChatBubble(playerName,text);channel.send({type:"broadcast",event:"chat",payload:{id:playerId,name:playerName,text}})});
 $("chatToggle").onclick=()=>{$("chatbox").classList.toggle("open");chatOpen=$("chatbox").classList.contains("open");if(chatOpen)$("chatInput").focus()};
 $("closeChat").onclick=()=>$("chatbox").classList.remove("open");
-$("roleFadi").onclick=()=>selectCharacter("فادي");$("roleSondos").onclick=()=>selectCharacter("سندس");function selectCharacter(name){selectedCharacter=name;$("nickname").value=name;$("roleFadi").classList.toggle("selected",name==="فادي");$("roleSondos").classList.toggle("selected",name==="سندس");$("createBtn").textContent=name==="فادي"?"إنشاء غرفة وإرسال الكود ❤️":"إنشاء مغامرة باسم سندس ❤️";$("joinBtn").textContent=name==="سندس"?"دخول سندس إلى غرفة فادي":"دخول فادي إلى غرفة سندس"}$("createBtn").onclick=()=>enterRoom("",true);$("joinBtn").onclick=()=>{const c=$("joinCode").value.trim().toUpperCase();if(c.length<6)return toast("اكتبي كود الغرفة أولاً");enterRoom(c,false)};$("joinCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("joinBtn").click()});$("shareWhatsApp").onclick=()=>{if(!roomCode)return toast("أنشئ الغرفة أولاً");const invite=location.origin+location.pathname+"?join="+encodeURIComponent(roomCode)+"&role=sondos";const message="سندس ❤️ تعي نكمل مغامرتنا سوا! اكبسِي الرابط وبتفوتي على غرفتنا مباشرة:\n"+invite;window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank")};
-$("copyCode").onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);toast("تم نسخ الكود")}catch{toast("الكود: "+roomCode)}};
+$("roleFadi").onclick=()=>selectCharacter("فادي");$("roleSondos").onclick=()=>selectCharacter("سندس");function selectCharacter(name){selectedCharacter=name;$("nickname").value=name;$("roleFadi").classList.toggle("selected",name==="فادي");$("roleSondos").classList.toggle("selected",name==="سندس");$("createBtn").textContent=name==="فادي"?"إنشاء غرفة وإرسال الكود ❤️":"إنشاء مغامرة باسم سندس ❤️";$("joinBtn").textContent=name==="سندس"?"دخول سندس إلى غرفة فادي":"دخول فادي إلى غرفة سندس"}$("createBtn").onclick=()=>enterRoom("",true);$("joinBtn").onclick=()=>{const c=$("joinCode").value.trim().toUpperCase();if(c.length<6)return toast("اكتبي كود الغرفة أولاً");enterRoom(c,false)};$("joinCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("joinBtn").click()});$("shareWhatsApp").onclick=async()=>{if(!roomCode)return toast("أنشئ الغرفة أولاً");const invite=location.origin+location.pathname+"?join="+encodeURIComponent(roomCode)+"&role=sondos";const message="سندس ❤️ تعي نكمل مغامرتنا سوا! اكبسِي الرابط وبتفوتي على غرفتنا مباشرة:\n"+invite;try{localStorage.setItem("mpcode",roomCode);localStorage.setItem("mpid",playerId);localStorage.setItem("mpname",playerName);localStorage.setItem("mpinvite",invite)}catch{}if(navigator.share){try{await navigator.share({title:"دعوة مغامرات فادي وسندس",text:message,url:invite});return}catch(e){if(e&&e.name==="AbortError")return}}const w=window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank");if(!w)toast("تعذر فتح واتساب؛ استخدم نسخ رابط الدعوة ولا تغلق صفحة اللعبة")};
+$("copyCode").onclick=async()=>{try{const invite=location.origin+location.pathname+"?join="+encodeURIComponent(roomCode)+"&role=sondos";await navigator.clipboard.writeText(invite);toast("تم نسخ رابط الدعوة الكامل ❤️")}catch{toast("كود الغرفة: "+roomCode)}};
 $("startSolo").onclick=()=>{hideOverlay("waiting");solo=true;toast("تقدر تستكشف لحين انضمام شريكك")};
 
 function updateObjective(){}
@@ -302,24 +302,19 @@ $("checkpointBtn").onclick=()=>saveCheckpoint(true);window.addEventListener("bef
 function tick(t){if(roomCode&&Date.now()-lastCheckpointSave>5000)saveCheckpoint(false);const dx=me.targetX-me.x,dy=me.targetY-me.y,d=Math.hypot(dx,dy);if(d>2){const step=Math.min(d,2.8);me.x+=dx/d*step;me.y+=dy/d*step;recordTrail(mapTrailMe,me);me.walk+=.12;if(soundOn&&t-lastFootstep>520){lastFootstep=t;playSfx("step")}if(channel&&t-lastSend>75){lastSend=t;channel.send({type:"broadcast",event:"move",payload:{id:playerId,x:me.x,y:me.y,name:playerName}})}}draw();requestAnimationFrame(tick)}
 requestAnimationFrame(tick);try{const saved=localStorage.getItem("campaign-"+roomCode);if(saved&&campaign.level===1&&campaign.step===0)campaign=JSON.parse(saved)}catch{}chapterObjects();refreshCampaign();updateObjective();renderPlayers();
 
-/* Restore an active room after returning from WhatsApp, or accept a direct invite link. */
+/* Restore a saved room safely after a browser reload or app switch. */
 (()=>{
  const params=new URLSearchParams(location.search);
  const inviteCode=(params.get("join")||"").trim().toUpperCase();
  const invitedRole=params.get("role")==="sondos"?"سندس":(params.get("role")==="fadi"?"فادي":"");
  let savedCode="",savedId="",savedName="";
  try{savedCode=localStorage.getItem("mpcode")||sessionStorage.getItem("mpcode")||"";savedId=localStorage.getItem("mpid")||sessionStorage.getItem("mpid")||"";savedName=localStorage.getItem("mpname")||"";}catch{}
- if(inviteCode){
-   selectCharacter(invitedRole||"سندس");
-   $("joinCode").value=inviteCode;
-   setTimeout(()=>enterRoom(inviteCode,false),350);
- }else if(savedCode&&savedId&&savedName){
-   try{sessionStorage.setItem("mpid",savedId);sessionStorage.setItem("mpcode",savedCode);}catch{}
-   selectCharacter(savedName);
-   setTimeout(()=>enterRoom(savedCode,false),350);
- }
+ const restore=(code,id,name)=>{if(!code||!id||!name||roomCode)return;try{sessionStorage.setItem("mpid",id);sessionStorage.setItem("mpcode",code)}catch{}selectCharacter(name);enterRoom(code,false)};
+ if(inviteCode){selectCharacter(invitedRole||"سندس");$("joinCode").value=inviteCode;setTimeout(()=>enterRoom(inviteCode,false),250)}
+ else if(savedCode&&savedId&&savedName){setTimeout(()=>restore(savedCode,savedId,savedName),250)}
+ window.addEventListener("pageshow",()=>{if(!roomCode){let c="",id="",n="";try{c=localStorage.getItem("mpcode")||"";id=localStorage.getItem("mpid")||"";n=localStorage.getItem("mpname")||""}catch{}restore(c,id,n)}});
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){saveCheckpoint(false);try{if(roomCode){localStorage.setItem("mpcode",roomCode);localStorage.setItem("mpid",playerId);localStorage.setItem("mpname",playerName)}}catch{}}});
 })();
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveCheckpoint(false)});
 
 </script>
 
