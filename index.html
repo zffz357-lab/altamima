@@ -55,7 +55,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 <div id="riddlePanel" style="display:none;position:absolute;z-index:19;inset:0;background:#071015c9;backdrop-filter:blur(8px);place-items:center;padding:18px"><div style="width:min(390px,100%);background:#172a30;border:1px solid #d9bd8066;border-radius:20px;padding:22px;text-align:center"><div id="riddleKicker" style="color:#e8c78b;font-size:12px">لغز المرحلة</div><h3 id="riddleTitle">القفل</h3><p id="riddleText" style="font-size:13px;line-height:1.9;color:#c7d2ce"></p><input id="riddleAnswer" placeholder="اكتبوا الحل هنا" autocomplete="off" style="width:100%;padding:13px;border-radius:12px;background:#ffffff10;border:1px solid #ffffff30;color:white;text-align:center"><button id="answerBtn" class="primary">تأكيد الحل</button><button id="riddleClose" class="secondary">رجوع</button></div></div>
 
 <div class="hint" id="hint">اقترب من الأثر واضغط للتفاعل</div><div class="toast" id="toast"></div>
-<div class="overlay" id="lobby"><div class="panel giftPanel"><div class="sigil">♡</div><div class="giftTag">لعبة خاصة · إهداء بمحبة</div><h1>مغامرات فادي وسندس</h1><p class="giftLine">إهداء من المطوّر <b>فادي</b><br>إلى حبيبة قلبه <b>سندس</b> ❤️</p><p>مغامرة لشخصين… أسرار وألغاز لا تُحل إلا معاً.</p><div class="roleTitle">مين رح يلعب معنا؟ اختار شخصيتك</div><div class="roleChoices"><button type="button" class="roleChoice" id="roleFadi"><span class="roleEmoji">🧑🏻</span><b>أنا فادي</b><small>شخصية الشاب</small></button><button type="button" class="roleChoice" id="roleSondos"><span class="roleEmoji">👩🏻</span><b>أنا سندس</b><small>شخصية البنت</small></button></div><input id="nickname" maxlength="18" placeholder="اسم الشخصية داخل اللعبة" value="" readonly><button class="primary" id="createBtn">إنشاء غرفة والبدء ❤️</button><div class="joinDivider">إذا فادي أرسل لك كود الغرفة</div><input id="joinCode" maxlength="8" placeholder="الصقي كود الغرفة هنا" style="text-transform:uppercase;letter-spacing:3px"><button type="button" class="primary" id="joinBtn">🚪 دخول الغرفة الآن</button><p class="tiny">انسخي الكود الذي يرسله لك فادي والصقيه هنا فقط.</p></div></div>
+<div class="overlay" id="lobby"><div class="panel giftPanel"><div class="sigil">♡</div><div class="giftTag">لعبة خاصة · إهداء بمحبة</div><h1>مغامرات فادي وسندس</h1><p class="giftLine">إهداء من المطوّر <b>فادي</b><br>إلى حبيبة قلبه <b>سندس</b> ❤️</p><p>مغامرة لشخصين… أسرار وألغاز لا تُحل إلا معاً.</p><div class="roleTitle">مين رح يلعب معنا؟ اختار شخصيتك</div><div class="roleChoices"><button type="button" class="roleChoice" id="roleFadi"><span class="roleEmoji">🧑🏻</span><b>أنا فادي</b><small>شخصية الشاب</small></button><button type="button" class="roleChoice" id="roleSondos"><span class="roleEmoji">👩🏻</span><b>أنا سندس</b><small>شخصية البنت</small></button></div><input id="nickname" maxlength="18" placeholder="اسم الشخصية داخل اللعبة" value="" readonly><button class="primary" id="createBtn">🚪 دخول الغرفة المشتركة</button><p class="tiny">افتحوا نفس رابط اللعبة، اختار كل واحد شخصيته واضغطوا دخول الغرفة. ستلتقون تلقائياً.</p></div></div>
 <div class="overlay hidden" id="waiting"><div class="panel giftPanel"><div class="sigil">♡</div><h1>مغامرتكم جاهزة يا فادي وسندس</h1><p>ابعث الكود لسندس. بمجرد ما تلصقه وتدخل، بتبلشوا المغامرة سوا.</p><div id="shareCode" style="font-size:34px;letter-spacing:7px;color:#e8c78b;font-weight:900;margin:15px"></div><button class="primary" id="shareWhatsApp">💚 دعوة سندس عبر واتساب</button><button class="secondary" id="copyCode">نسخ الكود</button><button class="secondary" id="startSolo">ابدأ استكشاف المكان بانتظار شريكك</button></div></div>
 <div id="puzzle"><div class="puzzlePanel"><div style="color:#e8c78b;font-size:12px">قفل الرموز القديم</div><h2 style="margin:7px 0">رتّبوا الأختام</h2><p style="color:#b8c5c2;font-size:12px">الترتيب الصحيح مخفي في النقش قرب المكتبة.</p><div class="runes"><button class="rune" data-rune="moon">☾</button><button class="rune" data-rune="leaf">❧</button><button class="rune" data-rune="star">✦</button></div><button class="primary" id="submitPuzzle">تثبيت الترتيب</button><button class="secondary" id="cancelPuzzle">رجوع للممر</button></div></div>
 </div>
@@ -80,13 +80,12 @@ let objects=[
 function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2100)}
 function showOverlay(id){$(id).classList.remove("hidden")}function hideOverlay(id){$(id).classList.add("hidden")}
 function randName(){return "لاعب-"+Math.floor(10+Math.random()*89)}
-async function enterRoom(code,isCreate,isRestore=false){
+async function enterRoom(code="",isCreate=false,isRestore=false){
  const attempt=++roomAttempt;
  if(!selectedCharacter){toast("اختار أولاً: فادي أو سندس");return;} playerName=selectedCharacter;
  try{
-  let result;
-  if(isCreate){result=await db.rpc("create_game_room",{p_name:playerName});}
-  else{const saved=sessionStorage.getItem("mpid");result=await db.rpc("join_game_room",{p_code:code.toUpperCase(),p_name:playerName,p_player_id:saved||null});}
+  const saved=localStorage.getItem("mpid")||sessionStorage.getItem("mpid");
+  const result=await db.rpc("enter_open_game_room",{p_name:playerName,p_player_id:saved||null});
   if(attempt!==roomAttempt)return;
   if(result.error)throw result.error;
   const data=result.data;if(data.error)throw new Error(data.error);
@@ -95,7 +94,7 @@ async function enterRoom(code,isCreate,isRestore=false){
   me.x=slot===1?790:1040;me.y=slot===1?660:740;me.targetX=me.x;me.targetY=me.y;restoreCheckpoint(false);
   $("roomTag").textContent=roomCode;
   hideOverlay("lobby");
-  if(isCreate||(isRestore&&slot===1)){$("shareCode").textContent=roomCode;showOverlay("waiting");}
+  hideOverlay("waiting");
   await connectChannel();
  }catch(e){toast("ما زبط الاتصال: "+(e.message||"تحقق من الكود وحاول مرة ثانية"));console.error(e)}
 }
@@ -118,7 +117,7 @@ function showChatBubble(name,text){const b=document.createElement("div");b.class
 $("chatForm").addEventListener("submit",e=>{e.preventDefault();const text=$("chatInput").value.trim();if(!text||!channel)return;$("chatInput").value="";addMessage(playerName,text,true);showChatBubble(playerName,text);channel.send({type:"broadcast",event:"chat",payload:{id:playerId,name:playerName,text}})});
 $("chatToggle").onclick=()=>{$("chatbox").classList.toggle("open");chatOpen=$("chatbox").classList.contains("open");if(chatOpen)$("chatInput").focus()};
 $("closeChat").onclick=()=>$("chatbox").classList.remove("open");
-$("roleFadi").onclick=()=>selectCharacter("فادي");$("roleSondos").onclick=()=>selectCharacter("سندس");function selectCharacter(name){selectedCharacter=name;$("nickname").value=name;$("roleFadi").classList.toggle("selected",name==="فادي");$("roleSondos").classList.toggle("selected",name==="سندس");$("createBtn").textContent=name==="فادي"?"إنشاء غرفة وإرسال الكود ❤️":"إنشاء مغامرة باسم سندس ❤️";$("joinBtn").textContent=name==="سندس"?"دخول سندس إلى غرفة فادي":"دخول فادي إلى غرفة سندس"}$("createBtn").onclick=()=>{roomAttempt++;try{localStorage.removeItem("mpcode");localStorage.removeItem("mpid");localStorage.removeItem("mpname");localStorage.removeItem("mpinvite");sessionStorage.removeItem("mpcode");sessionStorage.removeItem("mpid")}catch{}enterRoom("",true)};$("joinBtn").onclick=()=>{const c=$("joinCode").value.trim().toUpperCase();if(c.length<6)return toast("اكتبي كود الغرفة أولاً");enterRoom(c,false)};$("joinCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("joinBtn").click()});$("shareWhatsApp").onclick=async()=>{if(!roomCode)return toast("أنشئ الغرفة أولاً");const invite=location.origin+location.pathname+"?join="+encodeURIComponent(roomCode)+"&role=sondos";const message="سندس ❤️ تعي نكمل مغامرتنا سوا! اكبسِي الرابط وبتفوتي على غرفتنا مباشرة:\n"+invite;try{localStorage.setItem("mpcode",roomCode);localStorage.setItem("mpid",playerId);localStorage.setItem("mpname",playerName);localStorage.setItem("mpinvite",invite)}catch{}if(navigator.share){try{await navigator.share({title:"دعوة مغامرات فادي وسندس",text:message,url:invite});return}catch(e){if(e&&e.name==="AbortError")return}}const w=window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank");if(!w)toast("تعذر فتح واتساب؛ استخدم نسخ رابط الدعوة ولا تغلق صفحة اللعبة")};
+$("roleFadi").onclick=()=>selectCharacter("فادي");$("roleSondos").onclick=()=>selectCharacter("سندس");function selectCharacter(name){selectedCharacter=name;$("nickname").value=name;$("roleFadi").classList.toggle("selected",name==="فادي");$("roleSondos").classList.toggle("selected",name==="سندس");$("createBtn").textContent="🚪 دخول الغرفة المشتركة"}$("createBtn").onclick=()=>enterRoom("",false);$("shareWhatsApp").onclick=async()=>{if(!roomCode)return toast("أنشئ الغرفة أولاً");const invite=location.origin+location.pathname+"?join="+encodeURIComponent(roomCode)+"&role=sondos";const message="سندس ❤️ تعي نكمل مغامرتنا سوا! اكبسِي الرابط وبتفوتي على غرفتنا مباشرة:\n"+invite;try{localStorage.setItem("mpcode",roomCode);localStorage.setItem("mpid",playerId);localStorage.setItem("mpname",playerName);localStorage.setItem("mpinvite",invite)}catch{}if(navigator.share){try{await navigator.share({title:"دعوة مغامرات فادي وسندس",text:message,url:invite});return}catch(e){if(e&&e.name==="AbortError")return}}const w=window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank");if(!w)toast("تعذر فتح واتساب؛ استخدم نسخ رابط الدعوة ولا تغلق صفحة اللعبة")};
 $("copyCode").onclick=async()=>{try{const invite=location.origin+location.pathname+"?join="+encodeURIComponent(roomCode)+"&role=sondos";await navigator.clipboard.writeText(invite);toast("تم نسخ رابط الدعوة الكامل ❤️")}catch{toast("كود الغرفة: "+roomCode)}};
 $("startSolo").onclick=()=>{hideOverlay("waiting");solo=true;toast("تقدر تستكشف لحين انضمام شريكك")};
 
@@ -307,14 +306,10 @@ requestAnimationFrame(tick);try{const saved=localStorage.getItem("campaign-"+roo
 
 /* Restore a saved room safely after a browser reload or app switch. */
 (()=>{
- const params=new URLSearchParams(location.search);
- const inviteCode=(params.get("join")||"").trim().toUpperCase();
- const invitedRole=params.get("role")==="sondos"?"سندس":(params.get("role")==="fadi"?"فادي":"");
  let savedCode="",savedId="",savedName="";
  try{savedCode=localStorage.getItem("mpcode")||sessionStorage.getItem("mpcode")||"";savedId=localStorage.getItem("mpid")||sessionStorage.getItem("mpid")||"";savedName=localStorage.getItem("mpname")||"";}catch{}
  let restoringRoom=false; const restore=(code,id,name)=>{if(!code||!id||!name||roomCode||restoringRoom)return;restoringRoom=true;try{sessionStorage.setItem("mpid",id);sessionStorage.setItem("mpcode",code)}catch{}selectCharacter(name);enterRoom(code,false,true).finally(()=>{restoringRoom=false})};
- if(inviteCode){selectCharacter(invitedRole||"سندس");$("joinCode").value=inviteCode;setTimeout(()=>enterRoom(inviteCode,false),250)}
- else if(savedCode&&savedId&&savedName){setTimeout(()=>restore(savedCode,savedId,savedName),250)}
+ if(savedCode&&savedId&&savedName){setTimeout(()=>restore(savedCode,savedId,savedName),250)}
  window.addEventListener("pageshow",()=>{if(!roomCode){let c="",id="",n="";try{c=localStorage.getItem("mpcode")||"";id=localStorage.getItem("mpid")||"";n=localStorage.getItem("mpname")||""}catch{}restore(c,id,n)}});
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){saveCheckpoint(false);try{if(roomCode){localStorage.setItem("mpcode",roomCode);localStorage.setItem("mpid",playerId);localStorage.setItem("mpname",playerName)}}catch{}}});
 })();
