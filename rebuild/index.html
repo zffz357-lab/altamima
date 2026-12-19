@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>الطميمة — إعادة البناء</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171513;font-family:system-ui,Arial;color:#fff;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+#loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:28px;background:radial-gradient(ellipse at 50% 35%,#54483a,#171513 70%);z-index:5}
+#loading h1{font-size:clamp(30px,7vw,58px);margin:0 0 8px;letter-spacing:.02em}#loading p{max-width:560px;line-height:1.8;color:#e6d9c6}
+#status{font-size:13px;color:#d9b879;margin-top:14px}
+.hud{position:fixed;z-index:2;pointer-events:none;display:flex;align-items:center;gap:10px}
+.top{top:14px;left:14px;right:14px;justify-content:space-between}
+.pill,.control{background:#171513bb;border:1px solid #ffffff44;backdrop-filter:blur(12px);border-radius:18px;padding:10px 14px;box-shadow:0 6px 24px #0005}
+#timer{font-weight:800;font-size:22px}.bottom{bottom:18px;left:18px;right:18px;justify-content:space-between;align-items:end}
+#stick{width:142px;height:142px;border-radius:50%;background:#ffffff20;border:2px solid #ffffff88;position:relative;pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:54px;height:54px;left:42px;top:42px;border-radius:50%;background:#e8e8e8bb;border:2px solid white;box-shadow:0 3px 12px #0008}
+.actions{display:grid;grid-template-columns:repeat(2,74px);gap:9px;pointer-events:auto}
+button{width:74px;height:74px;border-radius:50%;border:1px solid #ffffff88;background:#171513bb;color:#fff;font-weight:700;font-size:12px;backdrop-filter:blur(12px);touch-action:none}
+button:active,button.on{border-color:#e5c47f;box-shadow:0 0 18px #e5c47f88}
+#pause{pointer-events:auto;width:48px;height:48px;font-size:18px}
+#notice{position:fixed;z-index:3;bottom:170px;left:50%;transform:translateX(-50%);background:#171513cc;border-radius:12px;padding:8px 13px;font-size:12px;white-space:nowrap}
+@media(max-width:520px){#stick{width:124px;height:124px}#knob{left:35px;top:35px}.actions{grid-template-columns:repeat(2,64px)}button{width:64px;height:64px}}
+</style>
+</head>
+<body><div id="game"></div>
+<div id="loading"><h1>الطميمة</h1><p>إعادة بناء بمحرك ثلاثي الأبعاد، وتحكم شخص ثالث. لن نعرض مجسّمات بدائية مكان فادي وسندس.</p><div id="status">بانتظار تحميل أصول الشخصيات والفيلا الاحترافية…</div></div>
+<div class="hud top"><div class="pill">الطميمة · المطاردة والاختباء</div><div class="pill" id="timer">05:00</div><button id="pause">Ⅱ</button></div>
+<div class="hud bottom"><div id="stick"><div id="knob"></div></div><div class="actions"><button id="run">🏃<br>ركض</button><button id="jump">⬆<br>قفز</button><button id="crouch">انحناء</button><button id="hide">اختباء</button><button id="camera">360°<br>كاميرا</button><button id="switch">فادي / سندس</button></div></div>
+<div id="notice">اسحب يمين الشاشة لتدوير الكاميرا · العصا للحركة</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+const root=document.querySelector('#game'),status=document.querySelector('#status'),loading=document.querySelector('#loading');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;root.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x29251f);scene.fog=new THREE.Fog(0x29251f,18,65);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.08,120);
+scene.add(new THREE.HemisphereLight(0xffe9ce,0x39332d,2.0));
+const key=new THREE.DirectionalLight(0xffe2bd,3.0);key.position.set(5,10,4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
+const loader=new GLTFLoader(),clock=new THREE.Clock();
+let world=null,actors={fadi:null,sundus:null},active='fadi',mixer=null,actions={},currentAction='',yaw=0,pitch=.18,dist=4.4,drag=false,lastX=0,lastY=0;
+const player={position:new THREE.Vector3(0,0,0),velocity:new THREE.Vector3(),heading:Math.PI,grounded:true};
+const state={x:0,y:0,running:false,crouch:false,paused:false,jump:false,hide:false};
+function loadGLB(path){return new Promise((resolve,reject)=>loader.load(path,g=>resolve(g),undefined,reject))}
+async function loadAssets(){
+ const tasks=[['الفيلا','./environment/villa/living-room.glb'],['فادي','./characters/fadi/fadi.glb'],['سندس','./characters/sundus/sundus.glb']];
+ const results=await Promise.allSettled(tasks.map(x=>loadGLB(x[1])));
+ results.forEach((r,i)=>{if(r.status==='fulfilled'){const name=tasks[i][0],g=r.value;g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});if(i===0){world=g.scene;scene.add(world)}else{const key=i===1?'fadi':'sundus';actors[key]=g.scene;g.scene.visible=key===active;scene.add(g.scene);if(g.animations?.length){const mx=new THREE.AnimationMixer(g.scene);if(key===active){mixer=mx;g.animations.forEach(clip=>actions[clip.name.toLowerCase()]=mx.clipAction(clip))}}}}});
+ const missing=results.map((r,i)=>r.status==='rejected'?tasks[i][0]:null).filter(Boolean);
+ if(missing.length){status.textContent='الأصول غير مكتملة بعد: '+missing.join('، ')+' — لن نستبدلها بمجسمات مؤقتة.';loading.style.display='grid';}
+ else{status.textContent='تم تحميل الفيلا والشخصيتين. جارٍ تجهيز التحكم…';loading.style.display='none'}
+}
+loadAssets().catch(e=>{status.textContent='تعذر تحميل الأصول: '+e.message});
+function setAction(key){if(!mixer||!actions[key]||currentAction===key)return;actions[currentAction]?.fadeOut(.18);actions[key].reset().fadeIn(.18).play();currentAction=key}
+function bindHold(id,on,off){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();on();el.classList.add('on')});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>{off();el.classList.remove('on')}))}
+bindHold('run',()=>state.running=true,()=>state.running=false);
+for(const [id,key] of [['jump','jump'],['hide','hide']])document.getElementById(id).addEventListener('click',()=>state[key]=!state[key]);
+document.getElementById('crouch').addEventListener('click',e=>{state.crouch=!state.crouch;e.currentTarget.classList.toggle('on',state.crouch)});
+document.getElementById('pause').addEventListener('click',()=>state.paused=!state.paused);
+document.getElementById('switch').addEventListener('click',()=>{active=active==='fadi'?'sundus':'fadi';Object.entries(actors).forEach(([k,o])=>{if(o)o.visible=k===active})});
+const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');let stickId=null;
+stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(stickId);moveStick(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)moveStick(e)});
+function moveStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,m=Math.min(1,Math.hypot(dx,dy)/(r.width*.36)),a=Math.atan2(dy,dx);state.x=Math.cos(a)*m;state.y=-Math.sin(a)*m;knob.style.transform='translate('+state.x*r.width*.28+'px,'+-state.y*r.height*.28+'px)'}
+function resetStick(){stickId=null;state.x=state.y=0;knob.style.transform='translate(0,0)'}
+stick.addEventListener('pointerup',resetStick);stick.addEventListener('pointercancel',resetStick);
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX<innerWidth*.42)return;drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.008;pitch=THREE.MathUtils.clamp(pitch+dy*.004,-.28,1.0)});
+['pointerup','pointercancel'].forEach(ev=>renderer.domElement.addEventListener(ev,()=>drag=false));
+document.getElementById('camera').addEventListener('click',()=>{yaw+=Math.PI/2});
+function update(dt){if(state.paused)return;const speed=state.crouch?1.15:state.running?5.6:2.8;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const dir=forward.multiplyScalar(state.y).add(right.multiplyScalar(state.x));if(dir.lengthSq()>1)dir.normalize();player.position.addScaledVector(dir,speed*dt);if(dir.lengthSq()>.01)player.heading=Math.atan2(-dir.x,-dir.z);const actor=actors[active];if(actor){actor.position.copy(player.position);actor.rotation.y=player.heading;actor.position.y=state.crouch?-.35:0}const target=player.position.clone().add(new THREE.Vector3(0,1.5,0));const offset=new THREE.Vector3(Math.sin(yaw)*dist,1.5+pitch*3,Math.cos(yaw)*dist);camera.position.lerp(target.clone().add(offset),1-Math.exp(-9*dt));camera.lookAt(target);mixer?.update(dt);setAction(dir.lengthSq()<.01?'idle':state.running?'run':'walk')}
+function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);update(dt);renderer.render(scene,camera)}frame();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
