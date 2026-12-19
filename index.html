@@ -6,7 +6,7 @@
 <style>
 :root{color-scheme:dark;--gold:#e8c78b;--ink:#eaf0ef;--muted:#a7b4b7;--glass:rgba(13,24,31,.72)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0d171e;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer;color:inherit}
-#stage{position:fixed;inset:0;background:#707a72;overflow:hidden}
+#stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 42%,#3c5146,#17251f 82%);overflow:hidden}
 canvas{width:100%;height:100%;display:block;touch-action:none}
 .vignette{display:none!important;opacity:0!important}
 .topbar{position:absolute;z-index:5;top:env(safe-area-inset-top,10px);left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
@@ -160,17 +160,46 @@ const sceneThemes=[
 ];
 function sceneNow(){return sceneThemes[Math.max(0,Math.min(19,(campaign.level||1)-1))]}
 function drawFloor(){
- // أرضية موحدة وهادئة: لا نقوش ولا خطوط ولا تدرجات تشتت النظر.
- ctx.fillStyle="#707a72";
- ctx.fillRect(0,0,worldW,worldH);
+ // أرضية حجرية دافئة بتدرج خفيف وبلا طبقات فوق الشخصيات أو الواجهة.
+ const t=sceneNow();
+ const base=ctx.createLinearGradient(0,0,worldW,worldH);
+ const palettes={
+  outdoor:["#87927a","#78866f","#687a68"],
+  indoor:["#9a8872","#897963","#746b5a"],
+  street:["#85847b","#77786f","#686d68"],
+  station:["#7d8988","#6d7b7b","#596b6d"],
+  industrial:["#777c7b","#686f70","#596264"],
+  desert:["#b39a70","#a58b63","#927957"],
+  water:["#718b91","#627e87","#526d78"]
+ };
+ const p=palettes[t.kind]||palettes.outdoor;
+ base.addColorStop(0,p[0]);base.addColorStop(.55,p[1]);base.addColorStop(1,p[2]);
+ ctx.fillStyle=base;ctx.fillRect(0,0,worldW,worldH);
+ // فواصل بلاط واسعة وشفافة جداً تعطي إحساس أرضية حقيقية من دون تشويش.
+ ctx.save();ctx.strokeStyle="#f7ecd0" + "18";ctx.lineWidth=2;
+ for(let x=80;x<worldW;x+=190){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,worldH);ctx.stroke()}
+ for(let y=70;y<worldH;y+=150){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(worldW,y);ctx.stroke()}
+ ctx.restore();
 }
 function drawWalls(){
- // لا جدران مرسومة داخل مساحة اللعب.
+ // إطار محيطي منخفض التباين يحدد حدود المكان فقط.
+ ctx.save();ctx.strokeStyle="#26382f55";ctx.lineWidth=24;ctx.strokeRect(12,12,worldW-24,worldH-24);
+ ctx.strokeStyle="#f4e6c455";ctx.lineWidth=3;ctx.strokeRect(30,30,worldW-60,worldH-60);ctx.restore();
 }
 function drawTree(x,y,scale=1){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.fillStyle="#49382c";ctx.fillRect(-10,-8,20,75);for(let k=0;k<4;k++){ctx.fillStyle=["#315c3d","#3f7047","#557f4c","#294f39"][k];ctx.beginPath();ctx.moveTo(0,-145+k*30);ctx.lineTo(-58, -35+k*23);ctx.lineTo(58,-35+k*23);ctx.closePath();ctx.fill()}ctx.restore()}
 function drawCar(x,y,color="#37434a"){ctx.save();ctx.translate(x,y);ctx.fillStyle="#080d1199";ctx.beginPath();ctx.ellipse(0,25,74,15,0,0,Math.PI*2);ctx.fill();roundRect(ctx,-72,-8,144,48,14,color,"#d4d9d555");roundRect(ctx,-38,-32,78,35,10,"#263d49","#a9c1c455");ctx.fillStyle="#171d22";ctx.fillRect(-53,30,24,12);ctx.fillRect(34,30,24,12);ctx.restore()}
 function drawFurniture(){
- // مساحة لعب مفتوحة؛ تبقى القرائن والأقفال والألغاز ظاهرة دون ديكورات حاجبة.
+ // ديكور قليل على الأطراف؛ منتصف الخريطة يبقى مفتوحاً بالكامل.
+ const n=campaign.level;
+ const pot=(x,y)=>{ctx.save();ctx.fillStyle="#604638";ctx.beginPath();ctx.moveTo(x-17,y-8);ctx.lineTo(x+17,y-8);ctx.lineTo(x+12,y+18);ctx.lineTo(x-12,y+18);ctx.closePath();ctx.fill();ctx.fillStyle="#426a48";for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(x+(i-2)*8,y-22-(i%2)*7,8,19,(i-2)*.18,0,Math.PI*2);ctx.fill()}ctx.restore()};
+ const desk=(x,y,w=180)=>{ctx.save();roundRect(ctx,x,y,w,48,7,"#70513b","#e0c49a55");ctx.fillStyle="#49372c";ctx.fillRect(x+15,y+44,10,35);ctx.fillRect(x+w-25,y+44,10,35);ctx.fillStyle="#d5bc8d";roundRect(ctx,x+18,y+8,48,5,2,"#d5bc8d");ctx.restore()};
+ if(n===1){pot(115,155);pot(1780,155);pot(115,1080);pot(1780,1080);pot(330,170);pot(1560,1060)}
+ if(n===2){desk(130,180,190);desk(1580,180,190);desk(130,970,190);desk(1580,970,190);pot(420,170);pot(1480,1080)}
+ if(n===3){ // ممر واضح مع حواف جانبية منخفضة
+  ctx.save();ctx.fillStyle="#665b50";ctx.fillRect(55,90,70,1070);ctx.fillRect(1775,90,70,1070);
+  ctx.fillStyle="#bca17a";for(let y=150;y<1080;y+=180){ctx.fillRect(72,y,36,5);ctx.fillRect(1792,y,36,5)}
+  ctx.restore();
+ }
 }
 function drawObjectMarkers(){
  // علامات بسيطة وواضحة بلا هالات ضوئية أو زخارف كبيرة.
