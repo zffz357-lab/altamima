@@ -53,7 +53,10 @@ let activeAvatar=fadi;
 const spots=[new THREE.Vector3(-7,0,-7),new THREE.Vector3(7,0,-7),new THREE.Vector3(7,0,7),new THREE.Vector3(-6,0,7),new THREE.Vector3(-8,0,-3)];
 for(const p of spots){const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.045,8,28),mat(0xe4bc70));ring.rotation.x=Math.PI/2;ring.position.set(p.x,.06,p.z);scene.add(ring)}
 let active=false,hidden=false,running=false,crouching=false,third=true,remaining=45,phase=0,velY=0;
-let cameraYaw=0,cameraPitch=.32,draggingCamera=false,lastTouchX=0,lastTouchY=0,moveBlend=0,walkClock=0;\nrenderer.domElement.addEventListener('pointerdown',e=>{if(e.target.closest?.('#stick,.actions,.center'))return;draggingCamera=true;lastTouchX=e.clientX;lastTouchY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});\nrenderer.domElement.addEventListener('pointermove',e=>{if(!draggingCamera)return;const dx=e.clientX-lastTouchX,dy=e.clientY-lastTouchY;lastTouchX=e.clientX;lastTouchY=e.clientY;cameraYaw-=dx*.009;cameraPitch=THREE.MathUtils.clamp(cameraPitch-dy*.004,-.15,1.05)});\nconst stopCameraDrag=()=>draggingCamera=false;renderer.domElement.addEventListener('pointerup',stopCameraDrag);renderer.domElement.addEventListener('pointercancel',stopCameraDrag);
+let cameraYaw=0,cameraPitch=.32,draggingCamera=false,lastTouchX=0,lastTouchY=0,moveBlend=0,walkClock=0;
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.target.closest?.('#stick,.actions,.center'))return;draggingCamera=true;lastTouchX=e.clientX;lastTouchY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!draggingCamera)return;const dx=e.clientX-lastTouchX,dy=e.clientY-lastTouchY;lastTouchX=e.clientX;lastTouchY=e.clientY;cameraYaw-=dx*.009;cameraPitch=THREE.MathUtils.clamp(cameraPitch-dy*.004,-.15,1.05)});
+const stopCameraDrag=()=>draggingCamera=false;renderer.domElement.addEventListener('pointerup',stopCameraDrag);renderer.domElement.addEventListener('pointercancel',stopCameraDrag);
 const keys={x:0,y:0};let joy=false,joyId=null,startX=0,startY=0;
 const raycaster=new THREE.Raycaster();
 const cameraTarget=new THREE.Vector3(),cameraDesired=new THREE.Vector3(),cameraDir=new THREE.Vector3();
