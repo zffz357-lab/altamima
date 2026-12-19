@@ -4,7 +4,7 @@
 </style></head><body><div id="scene"></div><div id="hud"><div class="top"><div class="brand"><b>الطميمة</b><small>اختبئ… قبل أن يجدك!</small></div><div class="stat"><strong id="timer">00:45</strong><small id="phase">وقت الاختباء</small></div></div><div class="hint" id="hint">استكشف البيت وابحث عن مخبأ مناسب</div><div class="bottom"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="actions"><button class="act" id="run">ركض</button><button class="act" id="jump">قفز</button><button class="act primary" id="hide">اختباء</button><button class="act" id="look">كاميرا 360°</button><button class="act" id="character">فادي / سندس</button><button class="act" id="crouch">انحناء</button></div></div></div><div class="center" id="intro"><div class="card"><h1>الطميمة</h1><p>بيت كبير، زوايا مخفية، ومطاردة تبدأ مع أول حركة…<br>هل ستنجح بالاختباء قبل أن يجدك الباحث؟</p><button id="start">ابدأ الجولة</button><p class="note">نسخة تجريبية أولى قابلة للعب — الحركة والاستكشاف والمؤقت والمخابئ قيد الاختبار.</p></div></div><script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const root=document.querySelector('#scene'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9ca9ad);scene.fog=new THREE.Fog(0x9ca9ad,18,58);
-const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,100);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,100);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe5efff,0x6b5745,2));const sun=new THREE.DirectionalLight(0xffe2b4,2.3);sun.position.set(-8,14,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});const wall=mat(0xd6c8ad),floor=mat(0x80664d),dark=mat(0x493b31),wood=mat(0x765039),cream=mat(0xe5d9c3),metal=mat(0x555b60,.4);
 function box(x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
@@ -29,24 +29,63 @@ for(const [x,z] of [[-10.58,-6],[-10.58,6],[10.58,-5],[10.58,6]])box(x,2.3,z,.08
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,7.8);
 function mesh(g,m,parent,x,y,z){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function buildAvatar(kind){
- const female=kind==='sundus',rig=new THREE.Group(),torso=new THREE.Group();rig.add(torso);torso.position.y=1.12;
- const skin=mat(female?0xe0ad91:0xb98260),cloth=mat(female?0xe9c9c7:0x15191f),pants=mat(female?0xe9c9c7:0x202329),hood=mat(female?0xf1e9d9:0x10151d),shoe=mat(female?0xe8e4dc:0x34383d),eye=mat(0x211714,.3);
- mesh(new THREE.CapsuleGeometry(.29,.54,8,16),cloth,torso,0,0,0);
- if(female)mesh(new THREE.CylinderGeometry(.22,.48,.82,28),cloth,rig,0,.48,0);
- mesh(new THREE.SphereGeometry(.215,28,22),skin,torso,0,.55,0);
- mesh(new THREE.SphereGeometry(.235,24,18,0,Math.PI*2,0,Math.PI/1.8),hood,torso,0,.61,.015);
- if(!female){const back=mesh(new THREE.SphereGeometry(.31,24,18,0,Math.PI*2,0,Math.PI/1.7),hood,torso,0,.57,.09);back.scale.set(1.1,1.1,1.12);mesh(new THREE.BoxGeometry(.53,.18,.3),hood,torso,0,.34,.02)}
- else {const drape=mesh(new THREE.CapsuleGeometry(.24,.52,6,12),hood,torso,0,.12,.16);drape.scale.set(1.05,1,.72)}
- mesh(new THREE.SphereGeometry(.026,12,10),eye,torso,-.078,.56,-.205);mesh(new THREE.SphereGeometry(.026,12,10),eye,torso,.078,.56,-.205);
- mesh(new THREE.BoxGeometry(.15,.025,.025),mat(female?0x8e5f59:0x513b32),torso,0,.48,-.205);
+ const female=kind==='sundus',rig=new THREE.Group(),torso=new THREE.Group();
+ rig.add(torso);torso.position.y=1.08;
+ const skin=mat(female?0xd9a98e:0xb77c5c,.68),
+ cloth=mat(female?0xd98f9d:0x171b22,.82),
+ pants=mat(female?0xd98f9d:0x262a30,.88),
+ hood=mat(female?0xe9dfd0:0x10151b,.9),
+ shoe=mat(female?0xe9e3da:0x30343a,.72),
+ dark=mat(0x211916,.48),white=mat(0xf0e9df,.5),iris=mat(0x49372c,.3);
+ const sphere=(parent,x,y,z,sx,sy,sz,m)=>{const o=mesh(new THREE.SphereGeometry(1,32,24),m,parent,x,y,z);o.scale.set(sx,sy,sz);return o};
+ // torso and waist: natural adult proportions, 1.82 m total height
+ const chest=mesh(new THREE.CapsuleGeometry(.245,.43,10,20),cloth,torso,0,.02,0);chest.scale.set(1.05,1,.78);
+ mesh(new THREE.CylinderGeometry(.19,.22,.22,24),pants,torso,0,-.31,0);
+ // neck and articulated head
+ const neck=mesh(new THREE.CylinderGeometry(.075,.09,.16,18),skin,torso,0,.31,0);
+ const head=new THREE.Group();head.position.set(0,.52,-.005);torso.add(head);
+ sphere(head,0,.015,0,.172,.215,.16,skin);
+ // cheeks, chin, nose and ears make the face readable at game distance
+ sphere(head,-.115,-.045,-.004,.055,.075,.09,skin);sphere(head,.115,-.045,-.004,.055,.075,.09,skin);
+ sphere(head,0,-.105,-.035,.09,.065,.09,skin);
+ sphere(head,0,-.015,-.151,.027,.052,.035,skin);
+ for(const side of [-1,1]){
+  sphere(head,side*.174,.005,0,.035,.065,.045,skin);
+  sphere(head,side*.064,.045,-.143,.031,.023,.012,white);
+  sphere(head,side*.064,.045,-.155,.014,.016,.009,iris);
+  sphere(head,side*.064,.045,-.163,.007,.009,.005,dark);
+  const brow=mesh(new THREE.BoxGeometry(.067,.012,.018),dark,head,side*.064,.086,-.148);brow.rotation.z=side*-.08;
+ }
+ const mouth=mesh(new THREE.BoxGeometry(.07,.009,.012),mat(0x744a43),head,0,-.145,-.143);
+ // hairstyle / hijab silhouette
+ if(female){
+  const scarf=mesh(new THREE.SphereGeometry(.205,32,24),hood,head,0,.075,.012);scarf.scale.set(1.08,1.1,1.02);
+  const front=mesh(new THREE.CapsuleGeometry(.185,.16,8,18),hood,head,0,-.045,.075);front.scale.set(1,.95,.7);
+  const drape=mesh(new THREE.CapsuleGeometry(.205,.55,8,18),hood,torso,0,-.08,.14);drape.scale.set(1.13,1,.72);
+  const tunic=mesh(new THREE.CylinderGeometry(.24,.43,.72,32),cloth,rig,0,.49,0);tunic.position.y=.48;
+ }else{
+  const hair=mesh(new THREE.SphereGeometry(.18,28,20),hood,head,0,.135,.015);hair.scale.set(1.04,.62,1.02);
+  const fringe=mesh(new THREE.BoxGeometry(.25,.055,.08),hood,head,0,.095,-.12);
+  const jacket=mesh(new THREE.BoxGeometry(.49,.12,.19),hood,torso,0,-.22,.015);
+ }
+ // shoulder, elbow, wrist, hip, knee and ankle pivots form a lightweight skeleton
  const arms=[],legs=[];
  for(const side of [-1,1]){
-  const arm=new THREE.Group();arm.position.set(side*.35,.3,0);torso.add(arm);arms.push(arm);
-  mesh(new THREE.CapsuleGeometry(.115,.4,7,12),cloth,arm,0,-.23,0);mesh(new THREE.SphereGeometry(.105,14,12),skin,arm,0,-.49,0);
-  const leg=new THREE.Group();leg.position.set(side*.15,-.35,0);rig.add(leg);legs.push(leg);
-  mesh(new THREE.CapsuleGeometry(.13,.52,7,12),pants,leg,0,-.3,0);mesh(new THREE.BoxGeometry(.23,.14,.4),shoe,leg,0,-.59,-.07);
+  const shoulder=new THREE.Group();shoulder.position.set(side*.285,.19,0);torso.add(shoulder);arms.push(shoulder);
+  sphere(shoulder,0,0,0,.105,.11,.105,cloth);
+  mesh(new THREE.CapsuleGeometry(.082,.27,8,14),cloth,shoulder,0,-.19,0);
+  const elbow=new THREE.Group();elbow.position.y=-.36;shoulder.add(elbow);
+  sphere(elbow,0,0,0,.075,.075,.075,cloth);
+  mesh(new THREE.CapsuleGeometry(.068,.22,8,14),cloth,elbow,0,-.15,0);
+  const hand=mesh(new THREE.SphereGeometry(.073,18,14),skin,elbow,0,-.31,-.005);hand.scale.set(.9,1.15,.72);
+  const hip=new THREE.Group();hip.position.set(side*.125,-.34,0);rig.add(hip);legs.push(hip);
+  mesh(new THREE.CapsuleGeometry(.105,.28,8,14),pants,hip,0,-.19,0);
+  const knee=new THREE.Group();knee.position.y=-.37;hip.add(knee);
+  sphere(knee,0,0,0,.09,.085,.09,pants);
+  mesh(new THREE.CapsuleGeometry(.078,.27,8,14),pants,knee,0,-.17,0);
+  mesh(new THREE.BoxGeometry(.19,.095,.34),shoe,knee,0,-.34,-.065);
  }
- return {rig,torso,arms,legs};
+ return {rig,torso,arms,legs,head};
 }
 const fadi=buildAvatar('fadi'),sundus=buildAvatar('sundus');player.add(fadi.rig,sundus.rig);sundus.rig.visible=false;
 let activeAvatar=fadi;
