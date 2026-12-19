@@ -60,13 +60,25 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 body.racing #sceneObjective,body.racing #viewToggle,body.racing #viewZoom,body.racing .bottom,body.racing #mapPanel,body.racing #riddlePanel,body.racing #notesPanel,body.racing #puzzle{display:none!important}
 
 /* Race is the only playable mode; retire the old adventure/puzzle interface. */
-body.raceReady #raceControls{display:flex!important}body.raceReady #sceneObjective,body.raceReady #viewToggle,body.raceReady #viewZoom,body.raceReady .bottom,body.raceReady #mapPanel,body.raceReady #riddlePanel,body.raceReady #notesPanel,body.raceReady #puzzle,body.raceReady #chatToggle,body.raceReady #hintQuickBtn,body.raceReady .bottomRightActions,body.raceReady #chatbox,body.raceReady #celebrate,body.raceReady #pickupNotice{display:none!important}
+body.raceReady #raceControls{display:flex!important}body.raceReady #sceneObjective,body.raceReady #viewToggle,body.raceReady #viewZoom,body.raceReady .bottom,body.raceReady #mapPanel,body.raceReady #riddlePanel,body.raceReady #notesPanel,body.raceReady #puzzle,body.raceReady #hintQuickBtn,body.raceReady .bottomRightActions,body.raceReady #celebrate,body.raceReady #pickupNotice{display:none!important}
 body.raceReady #raceHud{display:block!important}
 body.raceReady #racePad{display:none}
 body.racing #racePad{display:block}body.racing #raceJump{display:block}body.racing #raceGo,body.racing #raceHint{display:none!important}body.racing #raceEndRequest{display:block!important}#raceJump{display:none}#raceEndRequest{display:none}
 body.raceReady #sceneObjective,body.raceReady #viewToggle,body.raceReady #viewZoom,body.raceReady .bottom,body.raceReady #mapPanel,body.raceReady #riddlePanel,body.raceReady #notesPanel,body.raceReady #puzzle,body.raceReady #chatToggle,body.raceReady #hintQuickBtn,body.raceReady .bottomRightActions,body.raceReady #chatbox,body.raceReady #celebrate,body.raceReady #pickupNotice{display:none!important}
 
 #raceFinish{position:absolute;z-index:45;inset:0;display:none;place-items:center;padding:18px;background:#07131beF;backdrop-filter:blur(12px);text-align:center}#raceFinish.show{display:grid}#raceFinish .finishCard{width:min(92vw,420px);padding:24px 18px;border:1px solid #e8c78b88;border-radius:24px;background:linear-gradient(145deg,#263d40,#111e29);box-shadow:0 22px 80px #000b}#raceFinish h2{margin:8px 0;color:#f2d49a;font-size:27px}#raceFinish p{color:#d9e2dc;font-size:13px;line-height:1.7}#raceFinish .finishActions{display:grid;gap:9px;margin-top:18px}#raceFinish button{border:1px solid #e8c78b88;border-radius:13px;padding:13px;background:#b58a5d;color:#152229;font-weight:900}#raceFinish button.alt{background:#172c35;color:#f5dfb5}#raceControls.finished{display:none!important}
+
+/* Live race chat and animated finish ceremony */
+body.raceReady #chatToggle,body.racing #chatToggle{display:block!important;position:absolute;z-index:70;right:12px;bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+body.raceReady #chatbox,body.racing #chatbox{display:block!important;z-index:71;bottom:calc(160px + env(safe-area-inset-bottom,0px))}
+#raceFinish{z-index:45}#chatToggle{z-index:70!important}#chatbox{z-index:71!important}
+.raceCeremony{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0;padding:12px;border:1px solid #e8c78b44;border-radius:18px;background:#08151a88}
+.winnerScene,.loserScene{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:8px 4px;border-radius:14px;background:#ffffff08}
+.winnerEmoji,.loserEmoji{font-size:54px;line-height:1.2;animation:ceremonyBounce .8s ease-in-out infinite alternate}
+.goldMedal{font-size:43px;filter:drop-shadow(0 0 12px #f6ce63);animation:medalLift 1.1s ease-in-out infinite alternate}
+.winnerScene b{color:#f4d18b;font-size:14px}.loserScene b{color:#cbd2d2;font-size:14px}.winnerScene small,.loserScene small{font-size:10px;color:#c2ceca;line-height:1.5}
+@keyframes ceremonyBounce{to{transform:translateY(-8px) rotate(4deg)}}@keyframes medalLift{from{transform:translateY(5px) rotate(-12deg)}to{transform:translateY(-9px) rotate(12deg)}}
+@media(max-width:600px){body.raceReady #chatToggle,body.racing #chatToggle{bottom:calc(112px + env(safe-area-inset-bottom,0px))}body.raceReady #chatbox,body.racing #chatbox{bottom:calc(158px + env(safe-area-inset-bottom,0px));width:min(330px,calc(100vw - 24px));right:12px;left:auto}.raceCeremony{gap:7px;padding:8px}.winnerEmoji,.loserEmoji{font-size:44px}}
 </style>
 </head>
 <body class="raceReady">
