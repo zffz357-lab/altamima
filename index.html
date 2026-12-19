@@ -125,27 +125,82 @@ let viewZoom=0.72,mapMode="full";let W=960,H=600,dpr=1,ctx=$("world").getContext
 function resize(){const r=$("world").getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,1.5);W=r.width;H=r.height;$("world").width=Math.round(W*dpr);$("world").height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
 window.addEventListener("resize",resize);resize();
 function roundRect(c,x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke()}}
-function drawFloor(){const g=ctx.createLinearGradient(0,0,worldW,worldH);g.addColorStop(0,"#3c4a43");g.addColorStop(.5,"#293c39");g.addColorStop(1,"#182c32");ctx.fillStyle=g;ctx.fillRect(0,0,worldW,worldH);
- for(let y=80;y<worldH;y+=86){for(let x=50;x<worldW;x+=110){ctx.fillStyle=((x/110+y/86)%2>1)?"#ffffff08":"#0611160b";ctx.fillRect(x,y,106,82);ctx.strokeStyle="#d4c49a0b";ctx.strokeRect(x,y,106,82)}}
- // rugs
- const rug=ctx.createRadialGradient(900,650,20,900,650,360);rug.addColorStop(0,"#80694b");rug.addColorStop(1,"#34413b");ctx.fillStyle=rug;ctx.beginPath();ctx.ellipse(940,650,390,250,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#d6bb8055";ctx.lineWidth=4;ctx.stroke();
+const sceneThemes=[
+{name:"الغابة الكثيفة",kind:"outdoor",a:"#244b36",b:"#18372d",c:"#0e241f",edge:"#132a22",accent:"#7ca66a"},
+{name:"البيت المهجور",kind:"indoor",a:"#57483e",b:"#3b302d",c:"#211f22",edge:"#211d20",accent:"#bd956c"},
+{name:"صالة السينما",kind:"indoor",a:"#3b2539",b:"#241b31",c:"#141523",edge:"#171321",accent:"#d04e62"},
+{name:"الشارع الليلي",kind:"street",a:"#454b50",b:"#303940",c:"#1d2931",edge:"#202a30",accent:"#e4bc67"},
+{name:"المدرسة القديمة",kind:"indoor",a:"#9a8869",b:"#74674f",c:"#4d4a40",edge:"#353b39",accent:"#d8c28b"},
+{name:"المستشفى المهجور",kind:"indoor",a:"#718b87",b:"#4e6b6b",c:"#263f48",edge:"#20363d",accent:"#a7d4ce"},
+{name:"محطة القطار",kind:"station",a:"#6c6c63",b:"#444b4d",c:"#29363b",edge:"#253238",accent:"#d9b66e"},
+{name:"الفندق القديم",kind:"indoor",a:"#705644",b:"#4b3b37",c:"#2b292d",edge:"#282328",accent:"#d4ae76"},
+{name:"القلعة",kind:"castle",a:"#77766c",b:"#51545a",c:"#303943",edge:"#252d35",accent:"#c8aa70"},
+{name:"الكهف البلوري",kind:"cave",a:"#344b59",b:"#243542",c:"#111f2b",edge:"#101b25",accent:"#82c8d5"},
+{name:"مدينة الملاهي",kind:"outdoor",a:"#516a50",b:"#344c45",c:"#20333b",edge:"#1d2b32",accent:"#e39b62"},
+{name:"المتحف",kind:"indoor",a:"#8b806c",b:"#645d52",c:"#373a3b",edge:"#2d3438",accent:"#d7c18d"},
+{name:"الميناء",kind:"water",a:"#426d72",b:"#31545c",c:"#1b3541",edge:"#1a3038",accent:"#d9bd7c"},
+{name:"الصحراء",kind:"desert",a:"#b78c58",b:"#916c45",c:"#574632",edge:"#4b3a2c",accent:"#e6c47e"},
+{name:"مترو الأنفاق",kind:"station",a:"#515b63",b:"#343f4a",c:"#1d2934",edge:"#18232c",accent:"#82aeb8"},
+{name:"السوق الكبير",kind:"indoor",a:"#98784e",b:"#6d553c",c:"#40382f",edge:"#302c2a",accent:"#e0bb72"},
+{name:"المسرح",kind:"indoor",a:"#542c35",b:"#38232f",c:"#211c2a",edge:"#1d1824",accent:"#e2bd7d"},
+{name:"المخيم الثلجي",kind:"outdoor",a:"#d2e0df",b:"#9fb7bf",c:"#5b7888",edge:"#425c6c",accent:"#eff5ed"},
+{name:"المصنع",kind:"industrial",a:"#62665f",b:"#414b4b",c:"#27343b",edge:"#202b31",accent:"#d7a65e"},
+{name:"المنارة والساحل",kind:"water",a:"#547d83",b:"#365a68",c:"#1b3545",edge:"#172c38",accent:"#e4c17a"}
+];
+function sceneNow(){return sceneThemes[Math.max(0,Math.min(19,(campaign.level||1)-1))]}
+function drawFloor(){
+ const t=sceneNow(),g=ctx.createLinearGradient(0,0,worldW,worldH);g.addColorStop(0,t.a);g.addColorStop(.55,t.b);g.addColorStop(1,t.c);ctx.fillStyle=g;ctx.fillRect(0,0,worldW,worldH);
+ if(t.kind==="outdoor"||t.kind==="desert"||t.kind==="water"){
+  for(let i=0;i<34;i++){const x=(i*317+83)%worldW,y=(i*197+121)%worldH;ctx.fillStyle=t.kind==="desert"?"#f3d49a18":t.kind==="water"?"#b5e2e522":"#c2e1a018";ctx.beginPath();ctx.ellipse(x,y,42+(i%4)*13,8+(i%3)*4,(i%5)*.3,0,Math.PI*2);ctx.fill()}
+ }else{
+  for(let y=80;y<worldH;y+=86){for(let x=50;x<worldW;x+=110){ctx.fillStyle=((x/110+y/86)%2>1)?"#ffffff0b":"#06111610";ctx.fillRect(x,y,106,82);ctx.strokeStyle="#ffffff12";ctx.strokeRect(x,y,106,82)}}
+ }
+ if(t.kind==="street"||t.kind==="station"||t.kind==="industrial"){
+  ctx.strokeStyle="#f1d78a88";ctx.lineWidth=5;ctx.setLineDash([35,28]);ctx.beginPath();ctx.moveTo(90,625);ctx.lineTo(1810,625);ctx.stroke();ctx.setLineDash([]);
+ }
+ if(t.kind==="water"){ctx.fillStyle="#77c3d022";ctx.fillRect(0,0,worldW,worldH);for(let y=120;y<worldH;y+=130){ctx.strokeStyle="#b8e5e522";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(80,y);ctx.bezierCurveTo(420,y-25,700,y+25,1050,y);ctx.bezierCurveTo(1380,y-20,1580,y+20,1820,y);ctx.stroke()}}
+ if(t.kind==="desert"){for(let i=0;i<7;i++){ctx.fillStyle="#f1d09a22";ctx.beginPath();ctx.ellipse(250+i*260,180+(i%3)*370,240,55,0,0,Math.PI*2);ctx.fill()}}
+ if(t.kind==="indoor"&&campaign.level===3){ctx.fillStyle="#a84c6330";ctx.beginPath();ctx.ellipse(940,650,420,270,0,0,Math.PI*2);ctx.fill()}
 }
-function drawWalls(){ctx.fillStyle="#1b292d";ctx.fillRect(0,0,worldW,90);ctx.fillRect(0,0,75,worldH);ctx.fillRect(0,worldH-80,worldW,80);ctx.fillRect(worldW-65,0,65,worldH);
- for(let x=0;x<worldW;x+=190){const grad=ctx.createLinearGradient(0,0,0,90);grad.addColorStop(0,"#66736a");grad.addColorStop(1,"#293a3a");ctx.fillStyle=grad;ctx.fillRect(x+4,8,178,72);ctx.strokeStyle="#b6a77a33";ctx.strokeRect(x+4,8,178,72)}
- // pillars
- [330,760,1190,1580].forEach(x=>{const g=ctx.createLinearGradient(x,0,x+32,0);g.addColorStop(0,"#536258");g.addColorStop(.5,"#9b987d");g.addColorStop(1,"#303e3b");ctx.fillStyle=g;ctx.fillRect(x,85,32,worldH-165);ctx.fillStyle="#c4b58d";ctx.fillRect(x-9,90,50,13);ctx.fillRect(x-9,worldH-93,50,13)});
+function drawWalls(){
+ const t=sceneNow();ctx.fillStyle=t.edge;
+ if(t.kind==="outdoor"||t.kind==="desert"||t.kind==="water"){
+  ctx.fillRect(0,0,worldW,42);ctx.fillRect(0,0,42,worldH);ctx.fillRect(0,worldH-42,worldW,42);ctx.fillRect(worldW-42,0,42,worldH);
+  if(t.kind==="castle"){for(let x=70;x<worldW;x+=150){ctx.fillRect(x,0,70,78);ctx.fillRect(x,worldH-78,70,78)}}
+ }else{
+  ctx.fillRect(0,0,worldW,90);ctx.fillRect(0,0,75,worldH);ctx.fillRect(0,worldH-80,worldW,80);ctx.fillRect(worldW-65,0,65,worldH);
+  if(t.kind==="indoor"){for(let x=0;x<worldW;x+=190){const gr=ctx.createLinearGradient(0,0,0,90);gr.addColorStop(0,t.accent);gr.addColorStop(1,t.edge);ctx.fillStyle=gr;ctx.fillRect(x+4,8,178,72)}}
+ }
+ if(t.kind==="station"){ctx.fillStyle="#151e26";ctx.fillRect(80,500,1740,250);for(let x=100;x<1800;x+=80){ctx.fillStyle="#a7a9a0";ctx.fillRect(x,510,7,230)}}
+ if(t.kind==="industrial"){ctx.strokeStyle="#d5a45d55";ctx.lineWidth=18;for(let x=180;x<1800;x+=400){ctx.beginPath();ctx.moveTo(x,80);ctx.lineTo(x,1170);ctx.stroke()}}
 }
-function glow(x,y,r,color){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,"transparent");ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
-function drawFurniture(){// library
- roundRect(ctx,335,300,175,140,12,"#443a31","#c1a67566");for(let i=0;i<3;i++){ctx.fillStyle="#241f1d";ctx.fillRect(350,315+i*38,145,7);for(let j=0;j<10;j++){ctx.fillStyle=["#b17b56","#617b70","#b49a69","#6d647c"][j%4];ctx.fillRect(354+j*14,291+i*38,9,24)}}
- // table and book
- roundRect(ctx,835,500,205,125,20,"#6e5741","#d4b78066");ctx.fillStyle="#473a2d";ctx.fillRect(855,610,12,70);ctx.fillRect(1008,610,12,70);roundRect(ctx,890,530,70,45,5,"#d8c8a1","#fff2d0");ctx.fillStyle="#7b5b3b";ctx.fillRect(898,538,54,3);
- // plants
- [1320,1470,1560].forEach((x,i)=>{ctx.fillStyle="#76543d";ctx.beginPath();ctx.moveTo(x-22,420);ctx.lineTo(x+22,420);ctx.lineTo(x+14,470);ctx.lineTo(x-14,470);ctx.fill();for(let k=0;k<6;k++){ctx.fillStyle=k%2?"#587b60":"#78916a";ctx.beginPath();ctx.ellipse(x+(k-2)*10,400-Math.abs(k-2)*7,12,27,(k-2)*.22,0,Math.PI*2);ctx.fill()}});
- // altar
- roundRect(ctx,850,745,185,125,28,"#5b4c3d","#dfc48a88");glow(940,800,140,"#e2bb7050");ctx.strokeStyle="#dfc58e";ctx.lineWidth=3;ctx.beginPath();ctx.arc(940,800,48,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#e6cb90";ctx.font="30px serif";ctx.textAlign="center";ctx.fillText("✧",940,811);
- // gate
- const gate=progress.gate;roundRect(ctx,1715,520,115,250,55,gate?"#b28c56":"#283b3d","#d9bf8655");ctx.fillStyle=gate?"#fff0c2":"#82918a";ctx.font="62px serif";ctx.textAlign="center";ctx.fillText(gate?"✦":"⌑",1772,675);if(gate)glow(1770,650,230,"#e5c17a70");
+function drawTree(x,y,scale=1){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.fillStyle="#49382c";ctx.fillRect(-10,-8,20,75);for(let k=0;k<4;k++){ctx.fillStyle=["#315c3d","#3f7047","#557f4c","#294f39"][k];ctx.beginPath();ctx.moveTo(0,-145+k*30);ctx.lineTo(-58, -35+k*23);ctx.lineTo(58,-35+k*23);ctx.closePath();ctx.fill()}ctx.restore()}
+function drawCar(x,y,color="#37434a"){ctx.save();ctx.translate(x,y);ctx.fillStyle="#080d1199";ctx.beginPath();ctx.ellipse(0,25,74,15,0,0,Math.PI*2);ctx.fill();roundRect(ctx,-72,-8,144,48,14,color,"#d4d9d555");roundRect(ctx,-38,-32,78,35,10,"#263d49","#a9c1c455");ctx.fillStyle="#171d22";ctx.fillRect(-53,30,24,12);ctx.fillRect(34,30,24,12);ctx.restore()}
+function drawFurniture(){
+ const t=sceneNow(),n=campaign.level;
+ const prop=(x,y,w,h,color)=>roundRect(ctx,x,y,w,h,8,color,"#ffffff35");
+ if(n===1){for(let i=0;i<18;i++)drawTree(120+(i*239)%1660,180+(i*173)%900,.72+(i%4)*.13);for(let i=0;i<12;i++){ctx.fillStyle="#436c48";ctx.beginPath();ctx.ellipse(160+i*145,500+(i%3)*190,65,25,(i%4)*.3,0,Math.PI*2);ctx.fill()}prop(760,700,230,55,"#654b35")}
+ if(n===2){prop(220,250,250,150,"#47372f");prop(1330,260,260,130,"#544238");prop(760,520,300,150,"#6c5645");ctx.fillStyle="#d2a86d";ctx.fillRect(250,275,190,8);ctx.fillStyle="#2c2727";ctx.fillRect(1460,290,12,70);ctx.fillStyle="#a98762";ctx.fillRect(1460,355,100,8);for(let i=0;i<5;i++){ctx.fillStyle="#bd9b75";ctx.fillRect(280+i*34,215,16,35)}}
+ if(n===3){prop(90,140,1720,150,"#17151e");ctx.fillStyle="#a43d55";ctx.fillRect(150,155,1600,12);for(let row=0;row<4;row++)for(let col=0;col<13;col++){const x=145+col*128,y=430+row*155;prop(x,y,88,45,"#8d3448");prop(x+4,y+38,80,35,"#532633")}ctx.fillStyle="#d34e68";ctx.fillRect(740,170,400,12);glow(940,230,300,"#d54a6333")}
+ if(n===4){for(let i=0;i<5;i++){prop(90+i*365,100,270,280,["#53595a","#615047","#48535b","#665247","#3e4d54"][i]);ctx.fillStyle="#e7c879";ctx.fillRect(110+i*365,130,220,8)}for(let i=0;i<5;i++)drawCar(240+i*360,900,i%2?"#3e5660":"#665b4c");for(let i=0;i<6;i++){ctx.fillStyle="#d6bd78";ctx.fillRect(170+i*300,390,10,260);glow(175+i*300,390,95,"#f2d28a20")}}
+ if(n===5){prop(180,160,360,100,"#253b42");ctx.fillStyle="#d9d2ad";ctx.font="bold 36px system-ui";ctx.textAlign="center";ctx.fillText("المدرسة",360,225);for(let r=0;r<3;r++)for(let c=0;c<5;c++){prop(300+c*280,440+r*220,150,70,"#6c5039");prop(320+c*280,425+r*220,110,18,"#a98a61")}}
+ if(n===6){for(let i=0;i<5;i++){const y=230+i*190;prop(180,y,250,90,"#b5c8c2");prop(190,y+8,55,65,"#e1e7dc");ctx.fillStyle="#426a72";ctx.fillRect(470,y-8,6,120);ctx.fillStyle="#9dd4d0";ctx.beginPath();ctx.arc(520,y+28,18,0,Math.PI*2);ctx.fill()}prop(1260,230,300,150,"#54777a");for(let i=0;i<4;i++)ctx.fillRect(1300+i*55,260,30,90)}
+ if(n===7){ctx.fillStyle="#252c30";ctx.fillRect(80,540,1740,170);for(let i=0;i<4;i++){ctx.fillStyle="#9da4a0";ctx.fillRect(100,560+i*45,1700,7)}prop(170,200,1550,95,"#53616a");for(let i=0;i<10;i++){ctx.fillStyle="#c5b78e";ctx.fillRect(220+i*150,225,75,8)}}
+ if(n===8){prop(250,250,330,220,"#76563f");prop(1280,250,360,220,"#785c48");prop(700,700,500,100,"#624638");for(let i=0;i<5;i++){ctx.fillStyle="#d4b47b";ctx.fillRect(300+i*270,180,8,80);glow(305+i*270,260,95,"#e6bd7730")}}
+ if(n===9){for(let i=0;i<8;i++){ctx.fillStyle="#73777a";ctx.fillRect(120+i*230,90,90,170);ctx.fillRect(90+i*230,70,150,35);ctx.fillRect(120+i*230,1030,90,170)}for(let i=0;i<4;i++){prop(320+i*420,430,180,150,"#59616a");ctx.fillStyle="#c9ad72";ctx.fillRect(340+i*420,450,140,12)}}
+ if(n===10){for(let i=0;i<24;i++){const x=100+(i*157)%1700,y=100+(i*223)%1000;ctx.fillStyle=i%2?"#4a8793":"#5c6e9b";ctx.beginPath();ctx.moveTo(x-22,y-60);ctx.lineTo(x+22,y-60);ctx.lineTo(x,y+35);ctx.closePath();ctx.fill();glow(x,y,75,"#65d2e555")}}
+ if(n===11){ctx.strokeStyle="#e7a56a";ctx.lineWidth=18;ctx.beginPath();ctx.arc(940,480,240,0,Math.PI*2);ctx.stroke();for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.fillStyle="#d8b36d";ctx.beginPath();ctx.arc(940+Math.cos(a)*240,480+Math.sin(a)*240,25,0,Math.PI*2);ctx.fill()}prop(200,800,300,130,"#a64f55");prop(1350,800,300,130,"#507d79")}
+ if(n===12){for(let i=0;i<5;i++){prop(170+i*330,380,220,150,"#6c6559");ctx.fillStyle="#d9c79a";ctx.fillRect(190+i*330,400,180,8);ctx.fillStyle="#a68c68";ctx.beginPath();ctx.arc(280+i*330,330,42,0,Math.PI*2);ctx.fill()}prop(760,800,360,120,"#6a655b")}
+ if(n===13){ctx.fillStyle="#654f39";ctx.fillRect(100,780,1700,120);for(let i=0;i<4;i++){ctx.fillStyle="#8c6d48";ctx.fillRect(180+i*420,730,14,180)}ctx.fillStyle="#d0b47b";ctx.beginPath();ctx.moveTo(500,650);ctx.lineTo(720,500);ctx.lineTo(920,650);ctx.closePath();ctx.fill();ctx.fillStyle="#e0c68b";ctx.fillRect(650,650,130,95)}
+ if(n===14){for(let i=0;i<5;i++){ctx.fillStyle="#d3ad70";ctx.beginPath();ctx.moveTo(160+i*350,600);ctx.lineTo(300+i*350,300+(i%2)*120);ctx.lineTo(440+i*350,600);ctx.closePath();ctx.fill()}for(let i=0;i<8;i++){ctx.fillStyle="#416348";ctx.fillRect(120+i*220,850,18,90);ctx.fillRect(80+i*220,870,45,14);ctx.fillRect(110+i*220,900,45,14)}}
+ if(n===15){ctx.fillStyle="#151d25";ctx.fillRect(80,500,1740,280);for(let y of [560,700]){ctx.strokeStyle="#aab3b5";ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(80,y);ctx.lineTo(1820,y);ctx.stroke()}for(let x=100;x<1800;x+=80){ctx.fillStyle="#6e6253";ctx.fillRect(x,540,12,180)}prop(400,280,1100,120,"#465d68")}
+ if(n===16){for(let i=0;i<6;i++){prop(150+i*275,240,150,650,"#6e5038");for(let j=0;j<5;j++){ctx.fillStyle=["#bc7652","#d5b96f","#779b80","#9c7181"][((i+j)%4)];ctx.fillRect(165+i*275,270+j*112,120,45)}}prop(740,980,420,90,"#9a7651")}
+ if(n===17){ctx.fillStyle="#a13e4c";ctx.fillRect(100,100,1700,120);ctx.fillStyle="#d4ad74";for(let i=0;i<14;i++)ctx.fillRect(130+i*125,100,8,120);prop(600,300,680,180,"#3e2731");for(let r=0;r<3;r++)for(let c=0;c<10;c++)prop(180+c*160,650+r*140,110,55,"#742e40")}
+ if(n===18){for(let i=0;i<14;i++)drawTree(120+(i*251)%1650,180+(i*181)%900,.58+(i%3)*.12);for(let i=0;i<4;i++){ctx.fillStyle="#d7e2e5";ctx.beginPath();ctx.moveTo(280+i*420,650);ctx.lineTo(410+i*420,420);ctx.lineTo(540+i*420,650);ctx.closePath();ctx.fill();ctx.fillStyle="#718b9b";ctx.fillRect(380+i*420,540,60,110)}}
+ if(n===19){for(let i=0;i<5;i++){prop(170+i*350,300,190,180,"#3d4b4e");ctx.fillStyle="#d2a45f";ctx.beginPath();ctx.arc(265+i*350,390,55,0,Math.PI*2);ctx.strokeStyle="#d2a45f";ctx.lineWidth=12;ctx.stroke();ctx.fill()}prop(300,850,1300,100,"#4d5553");for(let i=0;i<10;i++)prop(350+i*120,825,55,40,"#a27c4d")}
+ if(n===20){ctx.fillStyle="#2a4653";ctx.fillRect(0,0,worldW,worldH);ctx.fillStyle="#80684c";ctx.fillRect(0,840,worldW,410);prop(800,360,300,500,"#e0d6b8");ctx.fillStyle="#f0e5c6";ctx.fillRect(860,410,180,90);ctx.fillStyle="#3b4850";ctx.fillRect(900,260,100,160);glow(950,260,260,"#ffe7a0aa");for(let i=0;i<5;i++){ctx.strokeStyle="#d8c18a";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(100+i*350,900);ctx.lineTo(300+i*350,900);ctx.stroke()}}
+ // ثابتة مرئية مرتبطة بالمرحلة: نقطة هدف مضيئة وسط المشهد
+ glow(940,650,180,t.accent+"22");
 }
 function drawObjectMarkers(){objects.forEach(o=>{if(o.type==="clue"||o.type==="lock"){glow(o.x,o.y,65,o.type==="clue"?"#8db9ad55":"#e5c17a55");ctx.fillStyle=o.type==="clue"?"#b8d9c6":"#f0d39a";ctx.font="32px serif";ctx.textAlign="center";ctx.fillText(o.type==="clue"?"📜":"🔐",o.x,o.y+10);ctx.fillStyle="#f0dfba";ctx.font="12px system-ui";ctx.fillText(o.label,o.x,o.y+35);return}if(o.type==="rune"&&progress.runes.includes(o.id))return;let x=o.x,y=o.y;if(o.type==="rune"){glow(x,y,75,o.id==="moon"?"#a8c9dc55":o.id==="leaf"?"#8bc18a55":"#e4c07866");ctx.fillStyle=o.id==="moon"?"#d4e5e9":o.id==="leaf"?"#a8d4a1":"#f2d48b";ctx.font="36px serif";ctx.textAlign="center";ctx.fillText(o.id==="moon"?"☾":o.id==="leaf"?"❧":"✦",x,y+12);ctx.strokeStyle="#e5d5a5aa";ctx.beginPath();ctx.arc(x,y,28,0,Math.PI*2);ctx.stroke()}else if(o.type==="shelf"){ctx.fillStyle="#d9c08b";ctx.font="13px system-ui";ctx.textAlign="center";ctx.fillText("نقش قديم",420,280)}else if(o.type==="altar"){ctx.fillStyle="#e5c78e";ctx.font="12px system-ui";ctx.textAlign="center";ctx.fillText("مذبح الأختام",940,890)}})}
 function drawAvatar(p,color,name,local){
@@ -217,7 +272,7 @@ function currentTask(){const s=chapters[campaign.level-1];if(!s)return null;cons
 {title:"شفرة الطرفين",clue:"القرينة الثالثة: خذوا أول حرف وآخر حرف من أول كلمة في الورقة، بالترتيب.",item:"شفرة أول كلمة",question:"ما أول وآخر حرف في أول كلمة من القرينة؟",answer:[first.slice(0,1)+first.slice(-1)]}
 ][mode];const tasks=[{title:s.title,clue:s.clue,item:s.item,question:s.question,answer:s.answer,x:s.x,y:s.y,lx:s.lx,ly:s.ly,duo:s.duo},{...secondTask,x:Math.max(120,Math.min(1750,s.x+180)),y:Math.max(130,Math.min(1100,s.y+140)),lx:Math.max(120,Math.min(1750,s.lx-160)),ly:Math.max(130,Math.min(1100,s.ly+140))},{...thirdTask,x:Math.max(120,Math.min(1750,s.x-170)),y:Math.max(130,Math.min(1100,s.y-140)),lx:Math.max(120,Math.min(1750,s.lx+170)),ly:Math.max(130,Math.min(1100,s.ly-140))}];return tasks[Math.min(campaign.step||0,2)]}
 function chapterObjects(){const s=chapters[campaign.level-1],t=currentTask();if(!s||!t)return;objects=objects.filter(o=>o.type!=="clue"&&o.type!=="lock");objects.push({id:"chapterClue",x:t.x,y:t.y,w:120,h:100,type:"clue",label:"ورقة "+((campaign.step||0)+1),desc:t.clue},{id:"chapterLock",x:t.lx,y:t.ly,w:120,h:100,type:"lock",label:"لغز "+((campaign.step||0)+1),desc:t.question});}
-function refreshCampaign(){const s=chapters[campaign.level-1],t=currentTask();if(!s||!t)return;$("notesList").innerHTML="<p><b>المرحلة "+campaign.level+" من 20</b> · اللغز "+((campaign.step||0)+1)+" من 3</p><p><b>المطلوب الآن:</b> "+escapeHtml(t.question)+"</p>"+(campaign.notes||[]).slice(-12).map((n,i)=>"<p><b>قرينة محفوظة:</b> "+escapeHtml(n)+"</p>").join("")+"<p><b>الأغراض:</b> "+(campaign.items.slice(-8).map(escapeHtml).join(" · ")||"لا شيء بعد")+"</p>";$("mapStageInfo").textContent="المرحلة "+campaign.level+" / 20 · اللغز "+((campaign.step||0)+1)+" / 3 · "+s.title;chapterObjects();draw();}
+function refreshCampaign(){const s=chapters[campaign.level-1],t=currentTask();if(!s||!t)return;$("notesList").innerHTML="<p><b>المرحلة "+campaign.level+" من 20</b> · اللغز "+((campaign.step||0)+1)+" من 3</p><p><b>المطلوب الآن:</b> "+escapeHtml(t.question)+"</p>"+(campaign.notes||[]).slice(-12).map((n,i)=>"<p><b>قرينة محفوظة:</b> "+escapeHtml(n)+"</p>").join("")+"<p><b>الأغراض:</b> "+(campaign.items.slice(-8).map(escapeHtml).join(" · ")||"لا شيء بعد")+"</p>";$("mapStageInfo").textContent="المرحلة "+campaign.level+" / 20 · "+sceneNow().name+" · "+s.title;chapterObjects();draw();}
 function syncCampaign(){try{localStorage.setItem("campaign-"+roomCode,JSON.stringify(campaign))}catch{}refreshCampaign();if(channel)channel.send({type:"broadcast",event:"campaign",payload:{id:playerId,campaign}});}
 function normalizeAnswer(s){return s.trim().toLowerCase().replace(/[ًٌٍَُِّْـ]/g,"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\s+/g," ");}
 $("closeNotes").onclick=()=>{$("notesPanel").style.display="none"};
