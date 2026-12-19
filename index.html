@@ -60,7 +60,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 <div id="jokeMenu"><button data-joke="pan">🥘 مقلاة</button><button data-joke="splash">💦 رشة مي</button><button data-joke="laugh">😂 ضحكة</button><button data-joke="point">👉 تأشير ومشاكسـة</button></div>
 <div class="bottomRightActions"><button id="jokeBtn" aria-label="مزحة">😜</button></div>
 <div id="notesPanel" style="display:none;position:absolute;z-index:18;inset:0;background:#071015c9;backdrop-filter:blur(8px);place-items:center;padding:18px"><div style="width:min(420px,100%);max-height:75vh;overflow:auto;background:#172a30;border:1px solid #d9bd8066;border-radius:20px;padding:20px"><h3 style="color:#e8c78b;margin-top:0">دفتر فادي وسندس</h3><div id="notesList" style="font-size:13px;line-height:1.9;color:#e2e8df"></div><button id="closeNotes" class="primary">إغلاق الدفتر</button></div></div>
-<div id="riddlePanel" style="display:none;position:absolute;z-index:19;inset:0;background:#071015c9;backdrop-filter:blur(8px);place-items:center;padding:18px"><div style="width:min(390px,100%);background:#172a30;border:1px solid #d9bd8066;border-radius:20px;padding:22px;text-align:center"><div id="riddleKicker" style="color:#e8c78b;font-size:12px">لغز المرحلة</div><h3 id="riddleTitle">القفل</h3><p id="riddleText" style="font-size:13px;line-height:1.9;color:#c7d2ce"></p><input id="riddleAnswer" placeholder="اكتبوا الحل هنا" autocomplete="off" style="width:100%;padding:13px;border-radius:12px;background:#ffffff10;border:1px solid #ffffff30;color:white;text-align:center"><button id="answerBtn" class="primary">تأكيد الحل</button><button id="riddleClose" class="secondary">رجوع</button></div></div>
+<div id="riddlePanel" style="display:none;position:absolute;z-index:19;inset:0;background:#071015c9;backdrop-filter:blur(8px);place-items:center;padding:18px"><div style="width:min(390px,100%);background:#172a30;border:1px solid #d9bd8066;border-radius:20px;padding:22px;text-align:center"><div id="riddleKicker" style="color:#e8c78b;font-size:12px">لغز المرحلة</div><h3 id="riddleTitle">القفل</h3><p id="riddleText" style="font-size:13px;line-height:1.9;color:#c7d2ce"></p><input id="riddleAnswer" placeholder="اكتبوا الحل هنا" autocomplete="off" style="width:100%;padding:13px;border-radius:12px;background:#ffffff10;border:1px solid #ffffff30;color:white;text-align:center"><button id="hintBtn" class="secondary">💡 تلميح عند الحاجة</button><div id="hintText" style="display:none;margin:8px 0;padding:10px;border-radius:12px;background:#d9bd8018;color:#f4dfb6;font-size:12px;line-height:1.7"></div><button id="answerBtn" class="primary">تأكيد الحل</button><button id="riddleClose" class="secondary">رجوع</button></div></div>
 
 <div class="hint" id="hint">اقترب من الأثر واضغط للتفاعل</div><div class="toast" id="toast"></div>
 <div class="overlay" id="lobby"><div class="panel giftPanel"><div class="sigil">♡</div><div class="giftTag">لعبة خاصة · إهداء بمحبة</div><h1>مغامرات فادي وسندس</h1><p class="giftLine">إهداء من المطوّر <b>فادي</b><br>إلى حبيبة قلبه <b>سندس</b> ❤️</p><p>مغامرة لشخصين… أسرار وألغاز لا تُحل إلا معاً.</p><div class="roleTitle">مين رح يلعب معنا؟ اختار شخصيتك</div><div class="roleChoices"><button type="button" class="roleChoice" id="roleFadi"><span class="roleEmoji">🧑🏻</span><b>أنا شاب</b><small>فادي</small></button><button type="button" class="roleChoice" id="roleSondos"><span class="roleEmoji">👩🏻</span><b>أنا بنت</b><small>سندوس</small></button></div><input id="nickname" maxlength="18" placeholder="اسم الشخصية داخل اللعبة" value="" readonly><button class="primary" id="createBtn">🚪 دخول الغرفة المشتركة</button><p class="tiny">افتحوا نفس رابط اللعبة، اختار كل واحد شخصيته واضغطوا دخول الغرفة. ستلتقون تلقائياً.</p></div></div>
@@ -160,25 +160,34 @@ const sceneThemes=[
 ];
 function sceneNow(){return sceneThemes[Math.max(0,Math.min(19,(campaign.level||1)-1))]}
 function drawFloor(){
- // أرضية حجرية دافئة بتدرج خفيف وبلا طبقات فوق الشخصيات أو الواجهة.
- const t=sceneNow();
- const base=ctx.createLinearGradient(0,0,worldW,worldH);
- const palettes={
-  outdoor:["#87927a","#78866f","#687a68"],
-  indoor:["#9a8872","#897963","#746b5a"],
-  street:["#85847b","#77786f","#686d68"],
-  station:["#7d8988","#6d7b7b","#596b6d"],
-  industrial:["#777c7b","#686f70","#596264"],
-  desert:["#b39a70","#a58b63","#927957"],
-  water:["#718b91","#627e87","#526d78"]
- };
- const p=palettes[t.kind]||palettes.outdoor;
- base.addColorStop(0,p[0]);base.addColorStop(.55,p[1]);base.addColorStop(1,p[2]);
+ // لكل مرحلة هوية لونية ونقشة أرضية مختلفة، مع بلاطات كبيرة وتفاصيل واضحة.
+ const t=sceneNow(),n=(campaign.level||1)-1;
+ const palettes=[
+ ["#9b8b70","#87775f","#6f6958"],["#718b91","#58777d","#405c68"],["#a58b69","#927455","#765c43"],["#777d91","#626b83","#4e586e"],
+ ["#82916c","#687d5b","#4d684e"],["#a17c70","#89665f","#70514f"],["#7d9992","#64827e","#4e696c"],["#b09b72","#9b8059","#806a4d"],
+ ["#777b78","#626a68","#4d5859"],["#9a829d","#806b8b","#655875"],["#8a967d","#728367","#596f58"],["#9c8a78","#817262","#685b53"],
+ ["#6d8b9c","#547487","#3f5d72"],["#a18d62","#8b754e","#6e5b40"],["#8c8c9b","#737589","#5a5f76"],["#9d806b","#876653","#6b5145"],
+ ["#78917f","#607b6a","#496452"],["#a28a9b","#887184","#6d596f"],["#8b987f","#718365","#596c54"],["#b49a70","#9c8058","#796343"]
+ ];
+ const p=palettes[n]||palettes[0],base=ctx.createLinearGradient(0,0,worldW,worldH);
+ base.addColorStop(0,p[0]);base.addColorStop(.52,p[1]);base.addColorStop(1,p[2]);
  ctx.fillStyle=base;ctx.fillRect(0,0,worldW,worldH);
- // فواصل بلاط واسعة وشفافة جداً تعطي إحساس أرضية حقيقية من دون تشويش.
- ctx.save();ctx.strokeStyle="#f7ecd0" + "18";ctx.lineWidth=2;
- for(let x=80;x<worldW;x+=190){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,worldH);ctx.stroke()}
- for(let y=70;y<worldH;y+=150){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(worldW,y);ctx.stroke()}
+ const tile= n%4===0?150:n%4===1?190:n%4===2?125:170;
+ ctx.save();ctx.lineWidth=3;ctx.strokeStyle="#fff2d0"+(n%2?"20":"27");
+ for(let x=35;x<worldW;x+=tile){ctx.beginPath();ctx.moveTo(x,25);ctx.lineTo(x,worldH-25);ctx.stroke()}
+ for(let y=35;y<worldH;y+=tile){ctx.beginPath();ctx.moveTo(25,y);ctx.lineTo(worldW-25,y);ctx.stroke()}
+ // حواف مزدوجة ولمسات حجرية خفيفة، لا تمر فوق الشخصيات كعناصر حاجبة.
+ ctx.strokeStyle="#172a2b55";ctx.lineWidth=18;ctx.strokeRect(38,38,worldW-76,worldH-76);
+ ctx.strokeStyle="#fff0c033";ctx.lineWidth=4;ctx.strokeRect(52,52,worldW-104,worldH-104);
+ for(let y=110;y<worldH-80;y+=tile*2){for(let x=100;x<worldW-80;x+=tile*2){
+  ctx.fillStyle="#fff4d0"+(n%3===0?"0c":"09");ctx.beginPath();ctx.arc(x+((y/tile)%2)*tile*.45,y,3+(n%3),0,Math.PI*2);ctx.fill();
+ }}
+ // مسارات وأشكال زخرفية خاصة بكل طابع.
+ ctx.globalAlpha=.22;ctx.strokeStyle="#f8e6c4";ctx.lineWidth=7;
+ if(n%4===0){for(let x=220;x<worldW-100;x+=420){ctx.beginPath();ctx.arc(x,worldH/2,62,0,Math.PI*2);ctx.stroke()}}
+ else if(n%4===1){for(let y=190;y<worldH-100;y+=300){ctx.beginPath();ctx.moveTo(100,y);ctx.lineTo(worldW-100,y+100);ctx.stroke()}}
+ else if(n%4===2){for(let x=180;x<worldW-100;x+=330){ctx.beginPath();ctx.moveTo(x,90);ctx.lineTo(x+120,worldH-90);ctx.stroke()}}
+ else{for(let y=170;y<worldH-100;y+=260){ctx.strokeRect(150,y,worldW-300,90)}}
  ctx.restore();
 }
 function drawWalls(){
@@ -277,10 +286,10 @@ function draw(){
 }
 function checkNearby(){nearby=null;let best=999;objects.forEach(o=>{if(o.type==="rune"&&progress.runes.includes(o.id))return;const d=Math.hypot(me.x-o.x,me.y-o.y);if(d<110&&d<best){best=d;nearby=o}});const h=$("hint");if(nearby){h.textContent="اضغط هنا للتفاعل · "+nearby.label;h.classList.add("show")}else h.classList.remove("show")}
 function interact(){if(!nearby)return;const o=nearby;if(o.type==="rune"){if(!progress.runes.includes(o.id)){progress.runes.push(o.id);toast("وجدت "+o.label+"!");updateObjective();broadcastProgress();draw()}return}if(o.id==="library"){toast("النقش يقول: القمر ثم الورقة ثم النجمة.");return}if(o.type==="altar"){if(progress.runes.length<3){toast("لسه ناقصكم "+(3-progress.runes.length)+" أختام.");return}$("puzzle").classList.add("show");selected=[];return}if(o.type==="gate"){if(progress.gate){toast("خرجتما من المغامرة معاً! أحسنتم.");return}toast("البوابة تنتظر حل اللغز عند المذبح.");return}
-if(o.type==="clue"){const t=currentTask();const note=t.clue;if(!campaign.notes.includes(note)){campaign.notes.push(note);campaign.items.push(t.item);syncCampaign();playSfx("paper");toast("انضافت قرينة اللغز للدفتر 📜")}else toast("هاي الورقة قريناها من قبل.");return}
-if(o.type==="lock"){const s=chapters[campaign.level-1],t=currentTask();if(!campaign.notes.includes(t.clue)){toast("لا تستعجلوا! فتشوا عن ورقة هذا اللغز أولاً.");return}
+if(o.type==="clue"){const t=currentTask();const note=t.clue;if(!campaign.notes.includes(note)){campaign.notes.push(note);campaign.items.push(t.item);syncCampaign();playSfx("paper");toast("جمعتوا الورقة! افتحوا الدفتر واقرؤوا المطلوب، ثم توجّهوا إلى القفل 🔎")}else toast("هاي الورقة قريناها من قبل.");return}
+if(o.type==="lock"){const s=chapters[campaign.level-1],t=currentTask();if(!campaign.notes.includes(t.clue)){toast("أولاً امشوا إلى علامة 📜 واجمعوا الورقة. بعدها ارجعوا لهون 🔒");return}
 if(s.duo){const a=Math.hypot(me.x-s.duo[1][0],me.y-s.duo[1][1])<95;const b=remote.online&&Math.hypot(remote.x-s.duo[0][0],remote.y-s.duo[0][1])<95;if(!a||!b){toast("هذا قفل ثنائي: كل واحد يوقف على علامته بنفس اللحظة!");return}}
-activeRiddle=t;$("riddleKicker").textContent="المرحلة "+campaign.level+" · اللغز "+((campaign.step||0)+1)+" من 3";$("riddleTitle").textContent=t.title;$("riddleText").textContent=t.question;$("riddleAnswer").value="";$("riddlePanel").style.display="grid";$("riddleAnswer").focus();return}
+activeRiddle=t;$("riddleKicker").textContent="المرحلة "+campaign.level+" · اللغز "+((campaign.step||0)+1)+" من 3";$("riddleTitle").textContent=t.title;$("riddleText").textContent="📜 "+t.clue+"\n\n🎯 المطلوب: "+t.question;$("riddleAnswer").value="";$("riddlePanel").style.display="grid";$("riddleAnswer").focus();return}
 }
 $("world").addEventListener("pointerdown",e=>{if($("puzzle").classList.contains("show"))return;const p=worldPoint(e);let hit=objects.find(o=>Math.abs(p.x-o.x)<o.w/2+10&&Math.abs(p.y-o.y)<o.h/2+10);if(hit&&nearby&&hit.id===nearby.id){interact();return}me.targetX=Math.max(110,Math.min(worldW-100,p.x));me.targetY=Math.max(120,Math.min(worldH-110,p.y))});
 
@@ -291,7 +300,7 @@ function playSfx(kind){if(!soundOn)return;try{const AC=window.AudioContext||wind
 $("soundBtn").onclick=()=>{soundOn=!soundOn;if(soundOn){playSfx("unlock")}$("soundBtn").textContent=soundOn?"♫":"♪";toast(soundOn?"المؤثرات الصوتية شغّالة":"الصوت مكتوم")};
 
 const chapters=[
-{title:"الرسالة الممزقة",clue:"وجدتم رسالة: «أنا عدد أيام الأسبوع، لكن احذفوا يومين من طرفي».",item:"رسالة ممزقة",question:"كم بقي من الأيام؟ اكتبوا الرقم بالحروف أو الأرقام.",answer:["5","٥","خمسة"],x:500,y:520,lx:760,ly:520},
+{title:"الرسالة الممزقة",clue:"وجدتم رسالة: «أنا عدد أيام الأسبوع، لكن احذفوا يومين من طرفي».",item:"رسالة ممزقة",question:"كم بقي من الأيام؟ اكتبوا الرقم بالحروف أو الأرقام.",answer:["5","٥","خمسة"],hint:"الأسبوع فيه ٧ أيام. احذفوا يومين: ٧ ناقص ٢ يساوي ٥.",x:500,y:520,lx:760,ly:520},
 {title:"ساعة الحارس",clue:"على ظهر الرسالة: «حين تشير العقارب إلى السادسة، أضف نصف دورة».",item:"رسم ساعة",question:"ما الرقم المقابل للستة على قرص الساعة؟",answer:["12","اثنا عشر","اثني عشر"],x:1380,y:300,lx:1500,ly:500},
 {title:"خزانة الحروف",clue:"الورقة تقول: «رتّبوا الحروف: ب ا ب».",item:"ثلاثة أحرف",question:"ما الكلمة التي تفتح الخزانة؟",answer:["باب"],x:400,y:850,lx:620,ly:1000},
 {title:"الشموع الثلاث",clue:"وجدتم: «الأولى أطول من الثانية، والثالثة أقصر من الثانية».",item:"ترتيب الشموع",question:"أي شمعة هي الأطول؟",answer:["الأولى","1","الاولى"],x:1180,y:1000,lx:1400,ly:1080},
@@ -323,7 +332,7 @@ function currentTask(){const s=chapters[campaign.level-1];if(!s)return null;cons
 {title:"خاتمة العبارة",clue:"القرينة الثالثة: الكلمة الأخيرة في الورقة الأولى هي ختم هذا اللغز.",item:"آخر كلمة في الورقة",question:"اكتبوا آخر كلمة من نص القرينة الأولى كما هي، من دون عكس.",answer:[lastWord]},
 {title:"شفرة الطرفين",clue:"القرينة الثالثة: خذوا أول حرف وآخر حرف من أول كلمة في الورقة، بالترتيب.",item:"شفرة أول كلمة",question:"ما أول وآخر حرف في أول كلمة من القرينة؟",answer:[first.slice(0,1)+first.slice(-1)]}
 ][mode];const tasks=[{title:s.title,clue:s.clue,item:s.item,question:s.question,answer:s.answer,x:s.x,y:s.y,lx:s.lx,ly:s.ly,duo:s.duo},{...secondTask,x:Math.max(120,Math.min(1750,s.x+180)),y:Math.max(130,Math.min(1100,s.y+140)),lx:Math.max(120,Math.min(1750,s.lx-160)),ly:Math.max(130,Math.min(1100,s.ly+140))},{...thirdTask,x:Math.max(120,Math.min(1750,s.x-170)),y:Math.max(130,Math.min(1100,s.y-140)),lx:Math.max(120,Math.min(1750,s.lx+170)),ly:Math.max(130,Math.min(1100,s.ly-140))}];return tasks[Math.min(campaign.step||0,2)]}
-function chapterObjects(){const s=chapters[campaign.level-1],t=currentTask();if(!s||!t)return;objects=objects.filter(o=>o.type!=="clue"&&o.type!=="lock");objects.push({id:"chapterClue",x:t.x,y:t.y,w:120,h:100,type:"clue",label:"ورقة "+((campaign.step||0)+1),desc:t.clue},{id:"chapterLock",x:t.lx,y:t.ly,w:120,h:100,type:"lock",label:"لغز "+((campaign.step||0)+1),desc:t.question});}
+function chapterObjects(){const s=chapters[campaign.level-1],t=currentTask();if(!s||!t)return;objects=objects.filter(o=>o.type!=="clue"&&o.type!=="lock");objects.push({id:"chapterClue",x:t.x,y:t.y,w:120,h:100,type:"clue",label:"١ اقرأ الورقة",desc:t.clue},{id:"chapterLock",x:t.lx,y:t.ly,w:120,h:100,type:"lock",label:"٢ حلّ القفل",desc:t.question});}
 function refreshCampaign(){const s=chapters[campaign.level-1],t=currentTask();if(!s||!t)return;$("notesList").innerHTML="<p><b>المرحلة "+campaign.level+" من 20</b> · اللغز "+((campaign.step||0)+1)+" من 3</p><p><b>المطلوب الآن:</b> "+escapeHtml(t.question)+"</p>"+(campaign.notes||[]).slice(-12).map((n,i)=>"<p><b>قرينة محفوظة:</b> "+escapeHtml(n)+"</p>").join("")+"<p><b>الأغراض:</b> "+(campaign.items.slice(-8).map(escapeHtml).join(" · ")||"لا شيء بعد")+"</p>";$("mapStageInfo").textContent="المرحلة "+campaign.level+" / 20 · "+sceneNow().name+" · "+s.title;chapterObjects();draw();}
 function saveCheckpoint(show=true){if(!roomCode)return;const cp={campaign,x:me.x,y:me.y,progress,updated:Date.now()};try{localStorage.setItem("checkpoint-"+roomCode,JSON.stringify(cp));localStorage.setItem("campaign-"+roomCode,JSON.stringify(campaign));localStorage.setItem("checkpoint-main",JSON.stringify(cp));localStorage.setItem("campaign-main",JSON.stringify(campaign))}catch{}lastCheckpointSave=Date.now();if(show)toast("انحفظت نقطة التوقف! 💾 المرحلة "+campaign.level+" · اللغز "+(campaign.step+1));}
 function restoreCheckpoint(show=true){if(!roomCode)return false;try{const cp=JSON.parse(localStorage.getItem("checkpoint-main")||localStorage.getItem("checkpoint-"+roomCode)||"null");if(!cp)return false;if(cp.campaign)campaign=cp.campaign;if(Number.isFinite(cp.x)&&Number.isFinite(cp.y)){me.x=cp.x;me.y=cp.y;me.targetX=cp.x;me.targetY=cp.y}if(cp.progress)progress=cp.progress;chapterObjects();refreshCampaign();draw();if(show)toast("رجعنا لآخر نقطة محفوظة! 🎮");return true}catch{return false}}
@@ -331,7 +340,7 @@ function syncCampaign(){try{localStorage.setItem("campaign-"+roomCode,JSON.strin
 function normalizeAnswer(s){return s.trim().toLowerCase().replace(/[ًٌٍَُِّْـ]/g,"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\s+/g," ");}
 $("closeNotes").onclick=()=>{$("notesPanel").style.display="none"};
 $("riddleClose").onclick=()=>{$("riddlePanel").style.display="none"};
-const celebrationStyles=[
+$("hintBtn").onclick=()=>{const t=currentTask();$("hintText").textContent=t.hint||"ارجعوا للورقة التي جمعتوها، واقرؤوا الجملة كلمة كلمة. دوروا على الرقم أو الشيء المذكور مباشرة."; $("hintText").style.display="block";};\nconst celebrationStyles=[
  {kind:"dance",emoji:"💃🕺🎶",duo:"🕺💃",title:"رقصة النصر!",sub:"يلا يا فادي وسندس… فرجونا الدبكة!"},
  {kind:"hug",emoji:"💛✨💛",duo:"🫂",title:"حضن الأبطال!",sub:"بعد هالتعب… حضن مستاهَل ❤️"},
  {kind:"kiss",emoji:"😘💋😘",duo:"🥰💏",title:"بوسة الحظ!",sub:"هيك لازم نحتفل لما نحل سوا!"},
