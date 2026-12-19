@@ -340,7 +340,8 @@ function syncCampaign(){try{localStorage.setItem("campaign-"+roomCode,JSON.strin
 function normalizeAnswer(s){return s.trim().toLowerCase().replace(/[ًٌٍَُِّْـ]/g,"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\s+/g," ");}
 $("closeNotes").onclick=()=>{$("notesPanel").style.display="none"};
 $("riddleClose").onclick=()=>{$("riddlePanel").style.display="none"};
-$("hintBtn").onclick=()=>{const t=currentTask();$("hintText").textContent=t.hint||"ارجعوا للورقة التي جمعتوها، واقرؤوا الجملة كلمة كلمة. دوروا على الرقم أو الشيء المذكور مباشرة."; $("hintText").style.display="block";};\nconst celebrationStyles=[
+$("hintBtn").onclick=()=>{const t=currentTask();$("hintText").textContent=t.hint||"ارجعوا للورقة التي جمعتوها، واقرؤوا الجملة كلمة كلمة. دوروا على الرقم أو الشيء المذكور مباشرة."; $("hintText").style.display="block";};
+const celebrationStyles=[
  {kind:"dance",emoji:"💃🕺🎶",duo:"🕺💃",title:"رقصة النصر!",sub:"يلا يا فادي وسندس… فرجونا الدبكة!"},
  {kind:"hug",emoji:"💛✨💛",duo:"🫂",title:"حضن الأبطال!",sub:"بعد هالتعب… حضن مستاهَل ❤️"},
  {kind:"kiss",emoji:"😘💋😘",duo:"🥰💏",title:"بوسة الحظ!",sub:"هيك لازم نحتفل لما نحل سوا!"},
