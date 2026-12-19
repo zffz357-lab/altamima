@@ -150,7 +150,6 @@ function animateRig(model,walk,dt,crouch=false,airborne=0,sprinting=false){
  u.legs.forEach((l,i)=>{
   const s=i===0?1:-1;
   l.hip.rotation.x=s*swing+(crouch?.38:0)-(airborne*.28);
-  l.knee.rotation.x=Math.max(0,-s*swing)*(.sprinting?1:1);
   l.knee.rotation.x=Math.max(0,-s*swing)*(sprinting?1.05:.85)+(crouch?.18:0);
   l.foot.rotation.x=-l.knee.rotation.x*.35-airborne*.18;
  });
