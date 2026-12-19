@@ -90,7 +90,7 @@ async function connectChannel(){
  channel.on("broadcast",{event:"move"},({payload})=>{if(payload.id!==playerId){remote={...remote,...payload,online:true};renderPlayers()}});
  channel.on("broadcast",{event:"chat"},({payload})=>{if(payload.id!==playerId)addMessage(payload.name,payload.text,false)});
  channel.on("broadcast",{event:"progress"},({payload})=>{progress=payload.progress;draw();updateObjective()});
- channel.on("broadcast",{event:"campaign"},({payload})=>{if(payload.id!==playerId){campaign=payload.campaign;refreshCampaign();draw();}});
+ channel.on("broadcast",{event:"campaign"},({payload})=>{if(payload.id!==playerId){campaign=payload.campaign;try{localStorage.setItem("campaign-"+roomCode,JSON.stringify(campaign))}catch{}refreshCampaign();draw();}});
  channel.on("broadcast",{event:"prank"},({payload})=>{if(payload.id!==playerId){remote.bonk=Date.now()+1100;toast(payload.name+" ضربك بالمقلاة! 🥘😂");}});
  channel.on("broadcast",{event:"start"},()=>{hideOverlay("waiting");toast("وصل شريكك! المغامرة بدأت.")});
  channel.on("presence",{event:"sync"},()=>{const state=channel.presenceState();const others=Object.values(state).flat().filter(x=>x.id!==playerId);remote.online=others.length>0;if(others[0])remote.name=others[0].name;renderPlayers();if(remote.online){hideOverlay("waiting");toast("صار معك شريك بالمغامرة!") }});
