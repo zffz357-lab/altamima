@@ -631,6 +631,8 @@ function miniRender(){
   const me=miniPicks[slot],them=miniPicks[slot===1?2:1];document.querySelectorAll("[data-rps]").forEach(el=>el.disabled=!!me);
   if(me&&them){const labels={rock:"حجر ✊",paper:"ورقة ✋",scissors:"مقص ✌️"};let result="تعادل 🤝";if(me!==them){const win=(me==="rock"&&them==="scissors")||(me==="paper"&&them==="rock")||(me==="scissors"&&them==="paper");result=win?"فزت بهالجولة! 🎉":"الشريك ربح هالجولة 😄"}miniSetStatus("أنت: "+labels[me]+" · الشريك: "+labels[them]+" — "+result)}
   else if(me)miniSetStatus("اختيارك تسجّل… بانتظار اختيار الشريك");else miniSetStatus(them?"الشريك اختار — دورك!":"اختاروا بنفس الوقت");
+ }else if(miniGameId==="penalty"){
+  miniRenderPenalty();
  }else if(miniGameId==="speed"){
   $("speedMe").textContent=(miniTapCounts[slot]||0)+" / 20";$("speedThem").textContent=(miniTapCounts[slot===1?2:1]||0)+" / 20";$("speedThemName").firstChild.textContent=remote.name||"الشريك";
   $("speedTap").disabled=!!miniWinner||!remote.online;
