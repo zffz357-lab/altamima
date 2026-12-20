@@ -680,7 +680,7 @@ function miniRenderPenalty(){
  $("penaltyMeta").textContent=st.winner?(st.winner===slot?"🏆 فزت بالمباراة!":"انتهت المباراة — الشريك فاز"):(st.round<10?"الركلة "+(st.round+1)+" من 10":"ركلات الموت المفاجئ · الركلة "+(st.round-9));
  $("penaltyRole").textContent=st.winner?"انتهت ركلات الترجيح":(already?"تم تسجيل اختيارك — ناطرين الشريك…":isShooter?"دورك تسدد! اختار وين بدك تشوط":"أنت الحارس! اختار وين بدك تتصدى");
  document.querySelectorAll("[data-penalty]").forEach(b=>b.disabled=!!st.winner||already);
- $("penaltyHistory").textContent=st.history.length?st.history.map((h,i)=>"ركلة "+(i+1)+": "+(h.shooter===1?"فادي":"سندس")+" — "+(h.goal?"هدف ⚽":"صدّها الحارس 🧤")).join("\n"):"كل ركلة بتبدّلوا الأدوار. بعد خمس ركلات لكل لاعب، إذا تعادلتوا منلعب موت مفاجئ.";
+ $("penaltyHistory").textContent=st.history.length?st.history.map((h,i)=>"ركلة "+(i+1)+": "+(h.shooter===1?"فادي":"سندس")+" سدد "+({left:"يسار",center:"وسط",right:"يمين"}[h.shot])+" · الحارس اختار "+({left:"يسار",center:"وسط",right:"يمين"}[h.save])+" · "+(h.goal?"هدف ⚽":"صدّها الحارس 🧤")).join("\n"):"كل ركلة بتبدّلوا الأدوار. بعد خمس ركلات لكل لاعب، إذا تعادلتوا منلعب موت مفاجئ.";
  miniSetStatus(st.winner?(st.winner===slot?"مبروك! انت الفائز 🏆":"هالمرة الشريك فاز — جولة تانية؟"):(already?"اختيارك محفوظ، بانتظار الطرف الثاني":"اختار الجهة المناسبة لدورك"));
 }
 function penaltyReceivePick(p){if(p.round!==penaltyState.round||penaltyState.winner||penaltyState.picks[p.slot])return;penaltyState.picks[p.slot]=p.choice;penaltyResolveIfReady()}
