@@ -80,6 +80,10 @@ body.raceReady #chatbox,body.racing #chatbox{display:block!important;z-index:71;
 @keyframes ceremonyBounce{to{transform:translateY(-8px) rotate(4deg)}}@keyframes medalLift{from{transform:translateY(5px) rotate(-12deg)}to{transform:translateY(-9px) rotate(12deg)}}
 @media(max-width:600px){body.raceReady #chatToggle,body.racing #chatToggle{bottom:calc(112px + env(safe-area-inset-bottom,0px))}body.raceReady #chatbox,body.racing #chatbox{bottom:calc(158px + env(safe-area-inset-bottom,0px));width:min(330px,calc(100vw - 24px));right:12px;left:auto}.raceCeremony{gap:7px;padding:8px}.winnerEmoji,.loserEmoji{font-size:44px}}
 body.raceStarting #raceControls{display:flex!important}body.raceStarting #raceGo,body.raceStarting #racePad,body.raceStarting #raceJump{display:none!important}body.racing #racePad{display:block!important}body.racing #raceJump{display:block!important}
+
+/* Penalty shootout mini game */
+.penaltyScore{display:flex;align-items:center;justify-content:center;gap:25px;margin:12px auto 16px;padding:13px;border-radius:16px;background:#ffffff0b;border:1px solid #e8c78b55}.penaltyScore div{display:grid;text-align:center;gap:4px;min-width:76px}.penaltyScore span{font-size:12px;color:#c9d4ce}.penaltyScore b{font-size:34px;color:#f2d69f}.penaltyScore strong{font-size:23px;color:#fff}.penaltyMeta{text-align:center;color:#e8c78b;font-weight:800;margin:8px}.penaltyRole{text-align:center;font-size:14px;color:#fff;margin:12px 0}.penaltyChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.penaltyChoices button{border:1px solid #e8c78b77;background:linear-gradient(145deg,#ffffff17,#ffffff08);border-radius:16px;padding:16px 8px;font-size:27px;color:#f5dcaa}.penaltyChoices button small{display:block;font-size:12px;color:#fff;margin-top:6px}.penaltyChoices button:disabled{opacity:.35}.penaltyHistory{max-height:145px;overflow:auto;margin-top:14px;padding:10px;border-radius:12px;background:#0003;color:#d4dfd9;font-size:12px;line-height:1.9;white-space:pre-line;text-align:center}.penaltyChoices button:active{transform:scale(.97)}
+
 /* Two-player mini games hub */
 #gamesBtn{border:1px solid #e8c78b88;background:linear-gradient(135deg,#d9bd80,#a77b49);color:#172127;font-weight:900;padding:0 12px;width:auto;font-size:12px}
 #gamesHub,#miniGameScreen{display:none;position:fixed;z-index:60;inset:0;background:linear-gradient(145deg,#09151df2,#132a2af5);backdrop-filter:blur(16px);padding:16px;overflow:auto;place-items:center}
@@ -135,11 +139,12 @@ body.raceStarting #raceControls{display:flex!important}body.raceStarting #raceGo
 <div id="gamesHub" aria-label="مركز الألعاب الثنائية"><div class="gamesWrap"><div class="gamesHead"><h2>ألعاب ومغامرات فادي وسندس</h2><button class="gamesClose" id="gamesHubClose">إغلاق ✕</button></div><p class="gamesIntro">كل لعبة إلها غرفتها الثابتة. اختاروا اللعبة وبلشوا فوراً سوا.</p><div class="gameCards">
 <button class="gameCard" data-minigame="xo"><span class="gIcon">⭕❌</span><b>XO</b><small>إكس ضد دائرة · دور بدور</small></button>
 <button class="gameCard" data-minigame="rps"><span class="gIcon">✊✋✌️</span><b>حجر ورقة مقص</b><small>اختاروا بنفس الوقت وشوفوا مين ربح</small></button>
-<button class="gameCard" data-minigame="speed"><span class="gIcon">⚡</span><b>تحدي السرعة</b><small>مين بيوصل لـ 20 ضغطة أول؟</small></button>
+<button class="gameCard" data-minigame="speed"><span class="gIcon">⚡</span><b>تحدي السرعة</b><small>مين بيوصل لـ 20 ضغطة أول؟</small></button><button class="gameCard" data-minigame="penalty"><span class="gIcon">⚽</span><b>ركلات الترجيح</b><small>سدد وصدّ… مين بيفوز؟</small></button>
 </div></div></div>
 <div id="miniGameScreen"><div class="gamesWrap"><div class="gamesHead"><h2 id="miniGameTitle">اللعبة</h2><button class="gamesClose" id="miniGameBack">كل الألعاب ↩</button></div><div class="gameRoomLine" id="miniRoomName"></div><div class="miniStatus" id="miniStatus">بانتظار الشريك…</div>
 <div id="xoView" style="display:none"><div class="xoBoard" id="xoBoard"><button class="xoCell" data-xo="0" aria-label="خانة 1"></button><button class="xoCell" data-xo="1" aria-label="خانة 2"></button><button class="xoCell" data-xo="2" aria-label="خانة 3"></button><button class="xoCell" data-xo="3" aria-label="خانة 4"></button><button class="xoCell" data-xo="4" aria-label="خانة 5"></button><button class="xoCell" data-xo="5" aria-label="خانة 6"></button><button class="xoCell" data-xo="6" aria-label="خانة 7"></button><button class="xoCell" data-xo="7" aria-label="خانة 8"></button><button class="xoCell" data-xo="8" aria-label="خانة 9"></button></div><div class="miniActions"><button id="xoReset">إعادة الجولة ↻</button></div></div>
 <div id="rpsView" style="display:none"><div class="rpsChoices"><button data-rps="rock">✊<small>حجر</small></button><button data-rps="paper">✋<small>ورقة</small></button><button data-rps="scissors">✌️<small>مقص</small></button></div><div class="miniActions"><button id="rpsAgain">جولة جديدة ↻</button></div></div>
+<div id="penaltyView" style="display:none"><div class="penaltyScore"><div><span id="penaltyName1">فادي</span><b id="penaltyGoals1">0</b></div><strong>:</strong><div><span id="penaltyName2">سندس</span><b id="penaltyGoals2">0</b></div></div><div class="penaltyMeta" id="penaltyMeta">الركلة 1 من 10</div><div class="penaltyRole" id="penaltyRole">أنت اللاعب — اختر جهة التسديد</div><div class="penaltyChoices"><button data-penalty="left">⬅️<small>يسار</small></button><button data-penalty="center">⬆️<small>وسط</small></button><button data-penalty="right">➡️<small>يمين</small></button></div><div class="penaltyHistory" id="penaltyHistory">كل ركلة بتبدّلوا الأدوار</div><div class="miniActions"><button id="penaltyReset">بدء مباراة جديدة ↻</button></div></div>
 <div id="speedView" style="display:none"><div class="speedScores"><div>أنت<b id="speedMe">0 / 20</b></div><div id="speedThemName">الشريك<b id="speedThem">0 / 20</b></div></div><button class="speedTap" id="speedTap">اضغط بسرعة! ⚡</button><div class="miniActions"><button id="speedReset">إعادة التحدي ↻</button></div></div>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -611,7 +616,7 @@ requestAnimationFrame(tick);try{const saved=localStorage.getItem("campaign-"+roo
 
 /* Independent realtime rooms for each two-player mini game. */
 let miniChannel=null,miniGameId="",miniState=null,miniPicks={},miniTapCounts={1:0,2:0},miniWinner=null;
-const miniNames={xo:"XO · إكس ودائرة",rps:"حجر ورقة مقص",speed:"تحدي السرعة"};
+const miniNames={xo:"XO · إكس ودائرة",rps:"حجر ورقة مقص",speed:"تحدي السرعة",penalty:"ركلات الترجيح"};\nlet penaltyState={round:0,goals:{1:0,2:0},picks:{},history:[],winner:null};
 function miniRoomLabel(id){return "ثابتة"}
 function miniSend(event,payload){if(miniChannel)miniChannel.send({type:"broadcast",event,payload:{...payload,from:playerId,game:miniGameId}})}
 function miniSetStatus(t){$("miniStatus").textContent=t}
@@ -631,23 +636,23 @@ function miniRender(){
   miniSetStatus(miniWinner?(miniWinner===slot?"أنت فزت! ⚡🏆":"الشريك سبقك! ⚡"):"أول واحد بيوصل لـ 20 ضغطة بيربح!");
  }
 }
-function miniHandleState(p){if(p.game!==miniGameId)return;if(miniGameId==="xo"&&p.state){miniState=p.state;miniRender()}if(miniGameId==="rps"&&p.picks){miniPicks=p.picks;miniRender()}if(miniGameId==="speed"&&p.counts){miniTapCounts=p.counts;miniWinner=p.winner||null;miniRender()}}
+function miniHandleState(p){if(p.game!==miniGameId)return;if(miniGameId==="xo"&&p.state){miniState=p.state;miniRender()}if(miniGameId==="rps"&&p.picks){miniPicks=p.picks;miniRender()}if(miniGameId==="speed"&&p.counts){miniTapCounts=p.counts;miniWinner=p.winner||null;miniRender()}if(miniGameId==="penalty"&&p.penalty){penaltyState=p.penalty;miniRender()}}
 async function miniOpenGame(id){
  if(!playerId){toast("اختار شخصيتك أولاً");return}
  miniCloseHub();miniGameId=id;miniState={board:Array(9).fill(""),turn:1,winner:null};miniPicks={};miniTapCounts={1:0,2:0};miniWinner=null;
  $("miniGameTitle").textContent=miniNames[id];$("miniRoomName").textContent=miniNames[id]+" · غرفة "+miniRoomLabel(id);
- ["xo","rps","speed"].forEach(x=>$(x+"View").style.display=x===id?"block":"none");
+ ["xo","rps","speed","penalty"].forEach(x=>$(x+"View").style.display=x===id?"block":"none");
  $("miniGameScreen").classList.add("show");miniSetStatus("جارٍ الاتصال بغرفة "+miniNames[id]+"…");
  if(miniChannel){try{await db.removeChannel(miniChannel)}catch{}miniChannel=null}
  miniChannel=db.channel("fadi-sondos-fixed-"+id+"-v1",{config:{broadcast:{self:false},presence:{key:playerId}}});
- miniChannel.on("broadcast",{event:"miniHello"},({payload})=>{if(payload.from!==playerId){if(id==="xo")miniSend("miniState",{state:miniState});if(id==="rps")miniSend("miniState",{picks:miniPicks});if(id==="speed")miniSend("miniState",{counts:miniTapCounts,winner:miniWinner})}});
+ miniChannel.on("broadcast",{event:"miniHello"},({payload})=>{if(payload.from!==playerId){if(id==="xo")miniSend("miniState",{state:miniState});if(id==="rps")miniSend("miniState",{picks:miniPicks});if(id==="speed")miniSend("miniState",{counts:miniTapCounts,winner:miniWinner});if(id==="penalty")miniSend("miniState",{penalty:penaltyState})}});
  miniChannel.on("broadcast",{event:"miniState"},({payload})=>miniHandleState(payload));
  miniChannel.on("broadcast",{event:"xoMove"},({payload})=>{if(id!=="xo"||payload.from===playerId)return;miniState=payload.state;miniRender()});
  miniChannel.on("broadcast",{event:"xoReset"},({payload})=>{if(id==="xo"&&payload.from!==playerId){miniState={board:Array(9).fill(""),turn:1,winner:null};miniRender()}});
  miniChannel.on("broadcast",{event:"rpsPick"},({payload})=>{if(id==="rps"&&payload.from!==playerId){miniPicks[payload.slot]=payload.pick;miniRender()}});
  miniChannel.on("broadcast",{event:"rpsReset"},({payload})=>{if(id==="rps"&&payload.from!==playerId){miniPicks={};miniRender()}});
  miniChannel.on("broadcast",{event:"speedCount"},({payload})=>{if(id==="speed"&&payload.from!==playerId){miniTapCounts[payload.slot]=payload.count;if(payload.count>=20)miniWinner=payload.slot;miniRender()}});
- miniChannel.on("broadcast",{event:"speedReset"},({payload})=>{if(id==="speed"&&payload.from!==playerId){miniTapCounts={1:0,2:0};miniWinner=null;miniRender()}});
+ miniChannel.on("broadcast",{event:"speedReset"},({payload})=>{if(id==="speed"&&payload.from!==playerId){miniTapCounts={1:0,2:0};miniWinner=null;miniRender()}});\n miniChannel.on("broadcast",{event:"penaltyPick"},({payload})=>{if(id==="penalty"&&payload.from!==playerId)penaltyReceivePick(payload)});\n miniChannel.on("broadcast",{event:"penaltyState"},({payload})=>{if(id==="penalty"&&payload.from!==playerId&&payload.penalty){penaltyState=payload.penalty;miniRender()}});\n miniChannel.on("broadcast",{event:"penaltyReset"},({payload})=>{if(id==="penalty"&&payload.from!==playerId){penaltyState={round:0,goals:{1:0,2:0},picks:{},history:[],winner:null};miniRender()}});
  miniChannel.subscribe(status=>{if(status==="SUBSCRIBED"){miniSetStatus(remote.online?"اتصلتوا بالغرفة — يلا نلعب!":"الغرفة جاهزة — بانتظار الشريك");miniSend("miniHello",{});miniRender()}});
 }
 function miniWinnerCheck(board){const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const line of lines){const [a,b,c]=line;if(board[a]&&board[a]===board[b]&&board[a]===board[c])return board[a]}return board.every(Boolean)?"draw":null}
@@ -659,7 +664,30 @@ $("xoReset").addEventListener("click",()=>{miniState={board:Array(9).fill(""),tu
 document.querySelectorAll("[data-rps]").forEach(el=>el.addEventListener("click",()=>{if(miniGameId!=="rps"||miniPicks[slot])return;miniPicks[slot]=el.dataset.rps;miniRender();miniSend("rpsPick",{slot,pick:el.dataset.rps})}));
 $("rpsAgain").addEventListener("click",()=>{miniPicks={};miniRender();miniSend("rpsReset",{})});
 $("speedTap").addEventListener("click",()=>{if(miniGameId!=="speed"||miniWinner||!remote.online)return;miniTapCounts[slot]=Math.min(20,(miniTapCounts[slot]||0)+1);if(miniTapCounts[slot]>=20)miniWinner=slot;miniRender();miniSend("speedCount",{slot,count:miniTapCounts[slot]})});
-$("speedReset").addEventListener("click",()=>{miniTapCounts={1:0,2:0};miniWinner=null;miniRender();miniSend("speedReset",{})});
+$("speedReset").addEventListener("click",()=>{miniTapCounts={1:0,2:0};miniWinner=null;miniRender();miniSend("speedReset",{})});\n
+function penaltyShooter(round){return round%2===0?1:2}
+function penaltyRenderNames(){ $("penaltyName1").textContent=slot===1?(playerName||"فادي"):(remote.name||"فادي"); $("penaltyName2").textContent=slot===2?(playerName||"سندس"):(remote.name||"سندس"); }
+function miniRenderPenalty(){
+ const st=penaltyState,shooter=penaltyShooter(st.round),isShooter=slot===shooter,already=!!st.picks[slot];
+ penaltyRenderNames();$("penaltyGoals1").textContent=st.goals[1]||0;$("penaltyGoals2").textContent=st.goals[2]||0;
+ $("penaltyMeta").textContent=st.winner?(st.winner===slot?"🏆 فزت بالمباراة!":"انتهت المباراة — الشريك فاز"):(st.round<10?"الركلة "+(st.round+1)+" من 10":"ركلات الموت المفاجئ · الركلة "+(st.round-9));
+ $("penaltyRole").textContent=st.winner?"انتهت ركلات الترجيح":(already?"تم تسجيل اختيارك — ناطرين الشريك…":isShooter?"دورك تسدد! اختار وين بدك تشوط":"أنت الحارس! اختار وين بدك تتصدى");
+ document.querySelectorAll("[data-penalty]").forEach(b=>b.disabled=!!st.winner||already);
+ $("penaltyHistory").textContent=st.history.length?st.history.map((h,i)=>"ركلة "+(i+1)+": "+(h.shooter===1?"فادي":"سندس")+" — "+(h.goal?"هدف ⚽":"صدّها الحارس 🧤")).join("\n"):"كل ركلة بتبدّلوا الأدوار. بعد خمس ركلات لكل لاعب، إذا تعادلتوا منلعب موت مفاجئ.";
+ miniSetStatus(st.winner?(st.winner===slot?"مبروك! انت الفائز 🏆":"هالمرة الشريك فاز — جولة تانية؟"):(already?"اختيارك محفوظ، بانتظار الطرف الثاني":"اختار الجهة المناسبة لدورك"));
+}
+function penaltyReceivePick(p){if(p.round!==penaltyState.round||penaltyState.winner||penaltyState.picks[p.slot])return;penaltyState.picks[p.slot]=p.choice;penaltyResolveIfReady()}
+function penaltyResolveIfReady(){
+ const st=penaltyState;if(st.picks[1]==null||st.picks[2]==null)return;
+ const shooter=penaltyShooter(st.round),keeper=shooter===1?2:1,shot=st.picks[shooter],save=st.picks[keeper],goal=shot!==save;
+ if(goal)st.goals[shooter]=(st.goals[shooter]||0)+1;
+ st.history.push({shooter,shot,save,goal});st.round++;st.picks={};
+ if(st.round>=10&&st.round%2===0&&st.goals[1]!==st.goals[2])st.winner=st.goals[1]>st.goals[2]?1:2;
+ miniRender();miniSend("penaltyState",{penalty:st});
+}
+document.querySelectorAll("[data-penalty]").forEach(b=>b.addEventListener("click",()=>{if(miniGameId!=="penalty"||penaltyState.winner||penaltyState.picks[slot])return;const choice=b.dataset.penalty;penaltyState.picks[slot]=choice;miniRenderPenalty();miniSend("penaltyPick",{round:penaltyState.round,slot,choice});penaltyResolveIfReady()}));
+$("penaltyReset").addEventListener("click",()=>{penaltyState={round:0,goals:{1:0,2:0},picks:{},history:[],winner:null};miniRender();miniSend("penaltyReset",{})});
+
 
 
 
