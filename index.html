@@ -88,7 +88,7 @@ body.raceStarting #raceControls{display:flex!important}body.raceStarting #raceGo
 #gamesBtn{border:1px solid #e8c78b88;background:linear-gradient(135deg,#d9bd80,#a77b49);color:#172127;font-weight:900;padding:0 12px;width:auto;font-size:12px}
 #gamesHub,#miniGameScreen{display:none;position:fixed;z-index:60;inset:0;background:linear-gradient(145deg,#09151df2,#132a2af5);backdrop-filter:blur(16px);padding:16px;overflow:auto;place-items:center}
 #gamesHub.show,#miniGameScreen.show{display:grid}
-.gamesWrap{width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #d9bd8066;border-radius:24px;padding:20px;background:linear-gradient(145deg,#1d3435,#101d27);box-shadow:0 20px 70px #000b}
+.gamesWrap{width:min(820px,100%);max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #d9bd8066;border-radius:24px;padding:20px;background:linear-gradient(145deg,#1d3435,#101d27);box-shadow:0 20px 70px #000b}
 .gamesHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .gamesHead h2{margin:0;color:#f0d39a;font-size:22px}
 .gamesClose{border:1px solid #ffffff25;background:#ffffff0b;border-radius:10px;padding:8px 12px}
@@ -119,7 +119,7 @@ body.raceStarting #raceControls{display:flex!important}body.raceStarting #raceGo
 #liveArena{display:none;position:relative;width:min(760px,94vw);height:min(68vh,620px);min-height:390px;border:1px solid #d9bd8077;border-radius:24px;overflow:hidden;background:#101e24;box-shadow:0 24px 80px #0009;touch-action:none}
 #liveArena.active{display:block}#arenaCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .arenaTop{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.arenaTop span,.arenaFeed{padding:7px 11px;border:1px solid #e8c78b55;border-radius:12px;background:#08151bdc;color:#f6e5c4;font-size:12px;backdrop-filter:blur(8px)}
-.arenaBottom{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:end;justify-content:space-between;pointer-events:none}.arenaPad,.arenaActions{pointer-events:auto;display:grid;gap:5px}.arenaPad>div{display:flex;gap:5px}.arenaPad button,.arenaActions button{width:48px;height:44px;border:1px solid #e8c78b88;border-radius:13px;background:#10242ddd;color:#fff0ce;font-weight:900;touch-action:none;user-select:none}.arenaActions{display:flex;align-items:end}.arenaActions button{width:auto;min-width:76px;padding:0 12px;background:linear-gradient(145deg,#e4c78c,#a77c4a);color:#152329}.arenaActions button:active,.arenaPad button:active{transform:scale(.94);filter:brightness(1.3)}.arenaFeed{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+.arenaBottom{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:end;justify-content:space-between;pointer-events:none}.arenaPad,.arenaActions{pointer-events:auto;display:grid;gap:5px}.arenaPad>div{display:flex;gap:5px}.arenaPad button,.arenaActions button{width:48px;height:44px;border:1px solid #e8c78b88;border-radius:13px;background:#10242ddd;color:#fff0ce;font-weight:900;touch-action:none;user-select:none}.arenaActions{display:flex;align-items:end}.arenaActions button{width:auto;min-width:76px;padding:0 12px;background:linear-gradient(145deg,#e4c78c,#a77c4a);color:#152329}.arenaActions button:last-child{min-width:42px;padding:0 8px;background:#1a3038;color:#f2d8a4}.arenaActions button:active,.arenaPad button:active{transform:scale(.94);filter:brightness(1.3)}.arenaFeed{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:600px){#liveArena{width:94vw;height:60vh;min-height:360px}.arenaPad button{width:42px;height:40px}.arenaActions button{min-width:66px;height:42px;font-size:11px}.arenaFeed{bottom:112px;font-size:10px}}
 /* Dedicated games lobby: retire the old race interface */
 body.gamesOnly #stage,body.gamesOnly #sceneObjective,body.gamesOnly #viewToggle,body.gamesOnly .viewZoom,body.gamesOnly .bottom,body.gamesOnly .chatToggle,body.gamesOnly .hintQuick,body.gamesOnly #chatbox{display:none!important}
@@ -154,7 +154,7 @@ body.gamesOnly .topbar{z-index:65}
 <button class="gameCard" data-minigame="sword"><span class="gIcon">⚔️</span><b>مبارزة السيوف</b><small>هجوم وصدّ ومراوغة حتى الفوز</small></button>
 <button class="gameCard" data-minigame="paintball"><span class="gIcon">🔫</span><b>حرب كرات الطلاء</b><small>اختبئ وصوّب داخل الساحة</small></button>
 </div></div></div>
-<div id="miniGameScreen"><div class="gamesWrap"><div class="gamesHead"><h2 id="miniGameTitle">اللعبة</h2><button class="gamesClose" id="miniGameBack">كل الألعاب ↩</button></div><div class="gameRoomLine" id="miniRoomName"></div><div class="miniStatus" id="miniStatus">بانتظار الشريك…</div><section id="liveArena" aria-label="ساحة اللعب المباشرة"><canvas id="arenaCanvas"></canvas><div class="arenaTop"><span id="arenaObjective">العبوا معاً</span><span id="arenaRound">الجولة 1</span></div><div class="arenaBottom"><div class="arenaPad"><button data-move="up">▲</button><div><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button></div></div><div class="arenaActions" id="arenaActions"><button data-act="primary" id="arenaPrimary">تنفيذ</button><button data-act="secondary" id="arenaSecondary">مراوغة</button></div></div><div class="arenaFeed" id="arenaFeed">دخلتما الساحة — تحركا وابدآ التحدي</div></section>
+<div id="miniGameScreen"><div class="gamesWrap"><div class="gamesHead"><h2 id="miniGameTitle">اللعبة</h2><button class="gamesClose" id="miniGameBack">كل الألعاب ↩</button></div><div class="gameRoomLine" id="miniRoomName"></div><div class="miniStatus" id="miniStatus">بانتظار الشريك…</div><section id="liveArena" aria-label="ساحة اللعب المباشرة"><canvas id="arenaCanvas"></canvas><div class="arenaTop"><span id="arenaObjective">العبوا معاً</span><span id="arenaRound">الجولة 1</span></div><div class="arenaBottom"><div class="arenaPad"><button data-move="up">▲</button><div><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button></div></div><div class="arenaActions" id="arenaActions"><button data-act="primary" id="arenaPrimary">تنفيذ</button><button data-act="secondary" id="arenaSecondary">مراوغة</button><button data-act="reset" id="arenaReset">↻</button></div></div><div class="arenaFeed" id="arenaFeed">دخلتما الساحة — تحركا وابدآ التحدي</div></section>
 <div id="xoView" style="display:none"><div class="xoBoard" id="xoBoard"><button class="xoCell" data-xo="0" aria-label="خانة 1"></button><button class="xoCell" data-xo="1" aria-label="خانة 2"></button><button class="xoCell" data-xo="2" aria-label="خانة 3"></button><button class="xoCell" data-xo="3" aria-label="خانة 4"></button><button class="xoCell" data-xo="4" aria-label="خانة 5"></button><button class="xoCell" data-xo="5" aria-label="خانة 6"></button><button class="xoCell" data-xo="6" aria-label="خانة 7"></button><button class="xoCell" data-xo="7" aria-label="خانة 8"></button><button class="xoCell" data-xo="8" aria-label="خانة 9"></button></div><div class="miniActions"><button id="xoReset">إعادة الجولة ↻</button></div></div>
 <div id="rpsView" style="display:none"><div class="rpsChoices"><button data-rps="rock">✊<small>حجر</small></button><button data-rps="paper">✋<small>ورقة</small></button><button data-rps="scissors">✌️<small>مقص</small></button></div><div class="miniActions"><button id="rpsAgain">جولة جديدة ↻</button></div></div>
 <div id="penaltyView" style="display:none"><div class="penaltyScore"><div><span id="penaltyName1">فادي</span><b id="penaltyGoals1">0</b></div><strong>:</strong><div><span id="penaltyName2">سندس</span><b id="penaltyGoals2">0</b></div></div><div class="penaltyMeta" id="penaltyMeta">الركلة 1 من 10</div><div class="penaltyRole" id="penaltyRole">أنت اللاعب — اختر جهة التسديد</div><div class="penaltyChoices"><button data-penalty="left">⬅️<small>يسار</small></button><button data-penalty="center">⬆️<small>وسط</small></button><button data-penalty="right">➡️<small>يمين</small></button></div><div class="penaltyHistory" id="penaltyHistory">كل ركلة بتبدّلوا الأدوار</div><div class="miniActions"><button id="penaltyReset">بدء مباراة جديدة ↻</button></div></div>
@@ -674,7 +674,7 @@ function arenaInit(id){
  ["xo","rps","speed","penalty","sniper","sword","paintball"].forEach(x=>{const el=$(x+"View");if(el)el.style.display="none"});
  $("arenaObjective").textContent=def.objective;$("arenaPrimary").textContent=def.primary;$("arenaSecondary").textContent=def.secondary;
  arenaMove={up:false,down:false,left:false,right:false};arenaProjectiles=[];
- arenaState={players:{1:{x:slot===1?150:570,y:260,hp:id==="sword"?100:3,face:slot===1?1:-1},2:{x:slot===2?150:570,y:260,hp:id==="sword"?100:3,face:slot===2?1:-1}},score:{1:0,2:0},round:1,finished:false,obstacles:[{x:260,y:170,w:58,h:90},{x:450,y:340,w:70,h:70},{x:350,y:245,w:48,h:48}]};
+ arenaState={players:{1:{x:150,y:260,hp:id==="sword"?100:3,face:1},2:{x:570,y:260,hp:id==="sword"?100:3,face:-1}},score:{1:0,2:0},round:1,finished:false,obstacles:[{x:260,y:170,w:58,h:90},{x:450,y:340,w:70,h:70},{x:350,y:245,w:48,h:48}]};
  if(id==="speed"){arenaState.players[1].x=110;arenaState.players[2].x=110;arenaState.players[1].y=220;arenaState.players[2].y=350;arenaState.finish=1150}
  if(id==="penalty"){arenaState.players[1].x=170;arenaState.players[1].y=260;arenaState.players[2].x=570;arenaState.players[2].y=260;arenaState.players[1].hp=0;arenaState.players[2].hp=0}
  $("arenaFeed").textContent=remote.online?"الشريك متصل — تحركا!":"بانتظار دخول الشريك للساحة…";
@@ -686,6 +686,7 @@ function arenaSend(kind,data={}){
 }
 function arenaMoveSet(dir,on){arenaMove[dir]=on}
 function arenaAction(kind){
+ if(kind==="reset"){arenaInit(miniGameId);arenaSend("reset",{});return}
  if(!arenaState||arenaState.finished)return;
  const now=Date.now();if(now-arenaLastAction<260)return;arenaLastAction=now;
  const me=arenaState.players[slot],other=arenaState.players[slot===1?2:1],id=miniGameId;
@@ -701,7 +702,7 @@ function arenaResolveShot(me,other){
  else {const hit=Math.hypot(me.x-other.x,me.y-other.y)<210&&!other.guardUntil; if(hit){other.hp--;arenaFeed("إصابة مباشرة! 🎯");if(other.hp<=0)arenaState.finished=true}else arenaFeed("الطلقة أخطأت الهدف!")}
  arenaSend("snapshot",{state:arenaState});
 }
-function arenaResolveMelee(){const a=arenaState.players[1],b=arenaState.players[2];if(Math.hypot(a.x-b.x,a.y-b.y)<95){const attacker=arenaState.players[slot],target=arenaState.players[slot===1?2:1];if(!target.guardUntil)target.hp-=18;arenaFeed(target.guardUntil?"صدّ الضربة!":"ضربة سيف ناجحة! ⚔️");if(target.hp<=0)arenaState.finished=true;arenaSend("snapshot",{state:arenaState})}else arenaFeed("اقترب أكثر من الخصم")}
+function arenaResolveMelee(attackerSlot=slot){const a=arenaState.players[attackerSlot],target=arenaState.players[attackerSlot===1?2:1];if(Math.hypot(a.x-target.x,a.y-target.y)<95){if(!target.guardUntil)target.hp-=18;arenaFeed(target.guardUntil?"صدّ الضربة!":"ضربة سيف ناجحة! ⚔️");if(target.hp<=0)arenaState.finished=true;arenaSend("snapshot",{state:arenaState})}else arenaFeed("اقترب أكثر من الخصم")}
 function arenaFeed(t){$("arenaFeed").textContent=t}
 function arenaDraw(){
  const c=$("arenaCanvas"),r=c.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),w=Math.max(1,r.width),h=Math.max(1,r.height);
@@ -731,7 +732,7 @@ function arenaLoop(t){
  arenaRAF=requestAnimationFrame(arenaLoop);
 }
 document.querySelectorAll("[data-move]").forEach(b=>{const d=b.dataset.move;b.addEventListener("pointerdown",e=>{e.preventDefault();arenaMoveSet(d,true);b.setPointerCapture?.(e.pointerId)});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,()=>arenaMoveSet(d,false)))});
-$("arenaPrimary").addEventListener("click",()=>arenaAction("primary"));$("arenaSecondary").addEventListener("click",()=>arenaAction("secondary"));
+$("arenaPrimary").addEventListener("click",()=>arenaAction("primary"));$("arenaSecondary").addEventListener("click",()=>arenaAction("secondary"));$("arenaReset").addEventListener("click",()=>arenaAction("reset"));
 function arenaOnEvent(p){
  if(!arenaState||p.game!==miniGameId||p.slot===slot)return;
  if(p.kind==="position"){const q=arenaState.players[p.slot];if(q){q.x=p.x;q.y=p.y;q.hp=p.hp;q.guardUntil=p.guardUntil;q.finished=p.finished}}
@@ -739,7 +740,8 @@ function arenaOnEvent(p){
  if(p.kind==="bullet"){arenaProjectiles.push({x:p.x,y:p.y,vx:p.vx,vy:p.vy,owner:p.slot,life:80})}
  if(p.kind==="guard"){arenaState.players[p.slot].guardUntil=p.until}
  if(p.kind==="snapshot"&&p.state){arenaState=p.state;arenaFeed("تم تحديث نتيجة المواجهة")}
- if(p.kind==="sword"&&slot===1)arenaResolveMelee();
+ if(p.kind==="reset"){arenaInit(miniGameId)}
+ if(p.kind==="sword"&&slot===1)arenaResolveMelee(p.slot);
 }
 async function miniOpenGame(id){
  if(!playerId){toast("اختار شخصيتك أولاً");return}
@@ -750,7 +752,7 @@ async function miniOpenGame(id){
  $("miniGameScreen").classList.add("show");miniSetStatus("جارٍ الاتصال بغرفة "+miniNames[id]+"…");if(arenaDefs[id])arenaInit(id);
  if(miniChannel){try{await db.removeChannel(miniChannel)}catch{}miniChannel=null}
  miniChannel=db.channel("fadi-sondos-fixed-"+id+"-v1",{config:{broadcast:{self:false},presence:{key:playerId}}});
- miniChannel.on("broadcast",{event:"miniHello"},({payload})=>{if(payload.from!==playerId){if(id==="xo")miniSend("miniState",{state:miniState});if(id==="rps")miniSend("miniState",{picks:miniPicks});if(id==="speed")miniSend("miniState",{counts:miniTapCounts,winner:miniWinner});if(id==="penalty")miniSend("miniState",{penalty:penaltyState});if(["sniper","sword","paintball"].includes(id))miniSend("miniState",{duel:duelState})}});
+ miniChannel.on("broadcast",{event:"miniHello"},({payload})=>{if(payload.from!==playerId){if(id==="xo")miniSend("miniState",{state:miniState});if(id==="rps")miniSend("miniState",{picks:miniPicks});if(id==="speed")miniSend("miniState",{counts:miniTapCounts,winner:miniWinner});if(id==="penalty")miniSend("miniState",{penalty:penaltyState});if(["sniper","sword","paintball"].includes(id))miniSend("miniState",{duel:duelState});if(arenaDefs[id]&&arenaState)miniSend("arenaEvent",{kind:"snapshot",slot:0,game:id,state:arenaState})}});
  miniChannel.on("broadcast",{event:"miniState"},({payload})=>miniHandleState(payload));
   miniChannel.on("broadcast",{event:"arenaEvent"},({payload})=>arenaOnEvent(payload));
  miniChannel.on("broadcast",{event:"xoMove"},({payload})=>{if(id!=="xo"||payload.from===playerId)return;miniState=payload.state;miniRender()});
