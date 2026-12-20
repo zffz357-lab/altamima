@@ -752,20 +752,20 @@ function arenaLoop(t){
   else if(id!=="penalty"){const vx=(arenaMove.right?1:0)-(arenaMove.left?1:0),vy=(arenaMove.down?1:0)-(arenaMove.up?1:0);if(vx||vy){const mag=Math.hypot(vx,vy)||1,nx=me.x+vx/mag*step*1.55,ny=me.y+vy/mag*step*1.55,blocked=arenaState.obstacles.some(o=>nx+13>o.x&&nx-13<o.x+o.w&&ny+12>o.y&&ny-12<o.y+o.h);if(!blocked){me.x=Math.max(35,Math.min(665,nx));me.y=Math.max(55,Math.min(405,ny));me.face=vx?Math.sign(vx):me.face}}}
   if(id==="sniper"||id==="paintball"){arenaProjectiles.forEach(b=>{if(b.life<=0)return;b.x+=b.vx;b.y+=b.vy;b.life--;if(arenaState.obstacles.some(o=>b.x>o.x&&b.x<o.x+o.w&&b.y>o.y&&b.y<o.y+o.h)){b.life=0;return}const target=arenaState.players[b.owner===1?2:1];if(slot===1&&b.owner!==slot&&Math.hypot(b.x-me.x,b.y-me.y)<20&&!me.guardUntil){me.hp=Math.max(0,me.hp-1);me.hitUntil=now+260;b.life=0;arenaFeed("أُصبت! غيّر موقعك");if(me.hp<=0){arenaState.finished=true;arenaState.winner=b.owner}arenaSend("bulletImpact",{owner:b.owner,x:b.x,y:b.y});arenaSend("snapshot",{state:arenaState})}if(slot===1&&b.owner===slot&&Math.hypot(b.x-target.x,b.y-target.y)<20&&!target.guardUntil){target.hp=Math.max(0,target.hp-1);target.hitUntil=now+260;b.life=0;arenaFeed("إصابة مباشرة! 🎯");if(target.hp<=0){arenaState.finished=true;arenaState.winner=slot}arenaSend("bulletImpact",{owner:b.owner,x:b.x,y:b.y});arenaSend("snapshot",{state:arenaState})}});arenaProjectiles=arenaProjectiles.filter(b=>b.life>0)}
  }
- arenaDraw();if(now-arenaLastSend>75){arenaLastSend=now;arenaSend("position",{x:me.x,y:me.y,hp:me.hp,guardUntil:me.guardUntil||0,finished:arenaState.finished,keeperAim:me.keeperAim,face:me.face,stamina:me.stamina})}
+ arenaDraw();if(now-arenaLastSend>75){arenaLastSend=now;arenaSend("position",{x:me.x,y:me.y,hp:me.hp,guardUntil:me.guardUntil||0,finished:arenaState.finished,keeperAim:me.keeperAim,face:me.face,stamina:me.stamina,jumpUntil:me.jumpUntil||0})}
  if(arenaState.finished&&!arenaState.resultShown){arenaState.resultShown=true;arenaFeed("🏆 "+(arenaState.winner===0?"تعادل":arenaState.winner===slot?"فزت أنت!":arenaState.winner?"فاز الشريك":"انتهت الجولة")+" — اضغط إعادة الجولة")}
  arenaRAF=requestAnimationFrame(arenaLoop);
 }
 function arenaOnEvent(p){
  if(!arenaState||p.game!==miniGameId||p.slot===slot)return;const now=Date.now();
- if(p.kind==="position"){const q=arenaState.players[p.slot];if(q){q.prevX=q.x;q.x=p.x;q.y=p.y;q.hp=p.hp;q.guardUntil=p.guardUntil||0;q.finished=p.finished;q.keeperAim=p.keeperAim||"center";q.face=p.face||q.face;q.stamina=p.stamina??q.stamina}if(slot===1&&miniGameId==="speed"&&p.finished&&!arenaState.finished){arenaState.finished=true;arenaState.winner=p.slot;arenaSend("snapshot",{state:arenaState})}}
- if(p.kind==="bullet")arenaProjectiles.push({x:p.x,y:p.y,vx:p.vx,vy:p.vy,owner:p.slot,life:p.life||70,type:p.type||miniGameId});if(p.kind==="bulletImpact"){arenaProjectiles=arenaProjectiles.filter(b=>b.owner!==p.owner||Math.hypot(b.x-p.x,b.y-p.y)>42);arenaEffects.push({type:"spark",x:p.x,y:p.y,until:now+280})}
+ if(p.kind==="position"){const q=arenaState.players[p.slot];if(q){q.prevX=q.x;q.x=p.x;q.y=p.y;q.hp=p.hp;q.guardUntil=p.guardUntil||0;q.finished=p.finished;q.keeperAim=p.keeperAim||"center";q.face=p.face||q.face;q.stamina=p.stamina??q.stamina;q.jumpUntil=p.jumpUntil||0}if(slot===1&&miniGameId==="speed"&&p.finished&&!arenaState.finished){arenaState.finished=true;arenaState.winner=p.slot;arenaSend("snapshot",{state:arenaState})}}
+ if(p.kind==="bullet"){arenaProjectiles.push({x:p.x,y:p.y,vx:p.vx,vy:p.vy,owner:p.slot,life:p.life||70,type:p.type||miniGameId});arenaEffects.push({type:"muzzle",x:p.x,y:p.y,until:now+130})}if(p.kind==="bulletImpact"){arenaProjectiles=arenaProjectiles.filter(b=>b.owner!==p.owner||Math.hypot(b.x-p.x,b.y-p.y)>42);arenaEffects.push({type:"spark",x:p.x,y:p.y,until:now+280})}
  if(p.kind==="guard")arenaState.players[p.slot].guardUntil=p.until||now+600;
  if(p.kind==="keeperDive"){const q=arenaState.players[p.slot];q.keeperAim=p.aim||"center";q.guardUntil=p.until||now+600}
  if(p.kind==="shot"&&slot===1){const shooter=arenaState.round%2?1:2;if(p.slot===shooter)arenaResolveShot(arenaState.players[p.slot],arenaState.players[p.slot===1?2:1],p.aim||"center",p.slot)}
  if(p.kind==="snapshot"&&p.state){const roundChanged=p.state.round!==arenaState.round;arenaState=p.state;if(roundChanged)arenaAim="center";arenaFeed("تم تحديث نتيجة المواجهة")}
  if(p.kind==="reset")arenaInit(miniGameId);
- if(p.kind==="sword"&&slot===1)arenaResolveMelee(p.slot);
+ if(p.kind==="sword"){const attacker=arenaState.players[p.slot];attacker.attackUntil=now+390;attacker.face=p.face||attacker.face;if(slot===1)arenaResolveMelee(p.slot)}
 }
 function miniOpenGame(id){
  if(!playerId){toast("اختار شخصيتك أولاً");return}
