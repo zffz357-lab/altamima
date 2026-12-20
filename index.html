@@ -193,7 +193,9 @@ async function enterRoom(code="",isCreate=false,isRestore=false){
   $("roomTag").textContent=roomCode;
   hideOverlay("lobby");
   hideOverlay("waiting");
-  await connectChannel();\n  document.body.classList.add("gamesOnly");miniOpenHub();
+  await connectChannel();
+  document.body.classList.add("gamesOnly");
+  miniOpenHub();
  }catch(e){toast("ما زبط الاتصال: "+(e.message||"تحقق من الكود وحاول مرة ثانية"));console.error(e)}
 }
 async function connectChannel(){
