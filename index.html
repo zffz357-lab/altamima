@@ -79,12 +79,44 @@ body.raceReady #chatbox,body.racing #chatbox{display:block!important;z-index:71;
 .winnerScene b{color:#f4d18b;font-size:14px}.loserScene b{color:#cbd2d2;font-size:14px}.winnerScene small,.loserScene small{font-size:10px;color:#c2ceca;line-height:1.5}
 @keyframes ceremonyBounce{to{transform:translateY(-8px) rotate(4deg)}}@keyframes medalLift{from{transform:translateY(5px) rotate(-12deg)}to{transform:translateY(-9px) rotate(12deg)}}
 @media(max-width:600px){body.raceReady #chatToggle,body.racing #chatToggle{bottom:calc(112px + env(safe-area-inset-bottom,0px))}body.raceReady #chatbox,body.racing #chatbox{bottom:calc(158px + env(safe-area-inset-bottom,0px));width:min(330px,calc(100vw - 24px));right:12px;left:auto}.raceCeremony{gap:7px;padding:8px}.winnerEmoji,.loserEmoji{font-size:44px}}
-body.raceStarting #raceControls{display:flex!important}body.raceStarting #raceGo,body.raceStarting #racePad,body.raceStarting #raceJump{display:none!important}body.racing #racePad{display:block!important}body.racing #raceJump{display:block!important}</style>
+body.raceStarting #raceControls{display:flex!important}body.raceStarting #raceGo,body.raceStarting #racePad,body.raceStarting #raceJump{display:none!important}body.racing #racePad{display:block!important}body.racing #raceJump{display:block!important}
+/* Two-player mini games hub */
+#gamesBtn{border:1px solid #e8c78b88;background:linear-gradient(135deg,#d9bd80,#a77b49);color:#172127;font-weight:900;padding:0 12px;width:auto;font-size:12px}
+#gamesHub,#miniGameScreen{display:none;position:fixed;z-index:60;inset:0;background:linear-gradient(145deg,#09151df2,#132a2af5);backdrop-filter:blur(16px);padding:16px;overflow:auto;place-items:center}
+#gamesHub.show,#miniGameScreen.show{display:grid}
+.gamesWrap{width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #d9bd8066;border-radius:24px;padding:20px;background:linear-gradient(145deg,#1d3435,#101d27);box-shadow:0 20px 70px #000b}
+.gamesHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.gamesHead h2{margin:0;color:#f0d39a;font-size:22px}
+.gamesClose{border:1px solid #ffffff25;background:#ffffff0b;border-radius:10px;padding:8px 12px}
+.gamesIntro{color:#bdcbc6;font-size:12px;line-height:1.8;margin:0 0 15px}
+.gameCards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gameCard{border:1px solid #e8c78b55;background:linear-gradient(145deg,#ffffff12,#ffffff06);border-radius:17px;padding:15px 12px;text-align:right;min-height:120px;color:#fff}
+.gameCard:active{transform:scale(.98)}
+.gameCard .gIcon{font-size:30px;display:block;margin-bottom:8px}
+.gameCard b{display:block;color:#f2d69f;font-size:15px}
+.gameCard small{display:block;color:#bdc9c4;font-size:10px;line-height:1.6;margin-top:5px}
+.gameRoomLine{margin:13px 0;padding:10px;border:1px dashed #d9bd8055;border-radius:12px;color:#e8c78b;text-align:center;font-size:12px;letter-spacing:1px}
+.miniStatus{text-align:center;color:#c5d0ca;font-size:12px;min-height:26px;margin:12px 0}
+.xoBoard{width:min(300px,78vw);aspect-ratio:1;margin:12px auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.xoCell{border:1px solid #e8c78b66;border-radius:16px;background:#ffffff0c;color:#f3d9a1;font-size:clamp(38px,12vw,62px);font-weight:900;display:grid;place-items:center;min-width:0}
+.xoCell.o{color:#92d1c6}
+.miniActions{display:flex;gap:8px;flex-wrap:wrap}
+.miniActions button{flex:1;min-width:120px;border:1px solid #d9bd8066;border-radius:12px;padding:11px;background:#ffffff10;color:#f4e3c2}
+.rpsChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:20px 0}
+.rpsChoices button{border:1px solid #d9bd8066;background:#ffffff0d;border-radius:16px;padding:17px 5px;font-size:29px}
+.rpsChoices small{display:block;font-size:11px;color:#f1d8a6;margin-top:7px}
+.speedTap{width:100%;height:130px;border:1px solid #e8c78b88;border-radius:20px;background:linear-gradient(145deg,#e4c78c,#a77c4a);color:#172127;font-size:25px;font-weight:1000;margin:12px 0}
+.speedScores{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.speedScores div{padding:12px;border:1px solid #ffffff22;border-radius:13px;text-align:center;color:#f3dfb8}
+.speedScores b{display:block;font-size:24px;margin-top:5px}
+@media(max-width:420px){.gameCards{grid-template-columns:1fr 1fr}.gamesWrap{padding:16px}.gameCard{min-height:112px;padding:12px 10px}}
+
+</style>
 </head>
 <body class="raceReady">
 <div id="stage"><div id="raceFinish"><div class="finishCard"><div style="font-size:48px">🏁🏆</div><h2 id="finishTitle">وصلت للنهاية!</h2><p id="finishText">أحسنت! جهّز حالك للتحدي التالي.</p><div class="finishActions"><button id="raceEndVote" class="alt">🤝 طلب إنهاء الجولة والعودة</button><button id="raceReplay">↻ جاهز لإعادة السباق</button><button id="raceNextMap" class="alt">🌍 الانتقال إلى خريطة أخرى</button></div></div></div><div id="raceHud"><strong>🏁 سباق سندس وفادي</strong><div id="raceStats"><span id="raceMe">أنت: 0 م</span><span id="raceThem">الشريك: 0 م</span><span id="raceStatus">جاهزين؟</span></div></div><div id="raceControls"><div id="raceHint">يمين: ركض<br>يسار: قفز</div><button id="raceGo">🏁 ابدأ السباق</button><button id="raceJump">⬆️ نط<small>قفزة فوق الحاجز</small></button><button id="racePad">🏃 ركض<small>اضغط باستمرار للركض</small></button><button id="raceEndRequest">إنهاء الجولة</button></div>
 <canvas id="world"></canvas><div class="vignette"></div>
-<div id="celebrate"><div class="partyCard"><div class="partyEmoji" id="partyEmoji">✨🎉✨</div><div class="partyDuo" id="partyDuo">🕺💃</div><div class="partyTitle" id="partyTitle">أحلى ثنائي!</div><div class="partySub" id="partySub">خلصتوا المرحلة سوا</div><button class="partyClose" id="partyClose">يلا عالمرحلة الجاية</button></div></div><div class="topbar"><div class="brand"><b>سباق سندس وفادي <span style="color:#d8b879">✦</span></b><small>سباق ثنائي · LIVE RACE</small></div><div class="topright"><div class="roomtag" id="roomTag">بدون غرفة</div><button class="iconbtn" id="soundBtn" title="الصوت">♫</button></div></div>
+<div id="celebrate"><div class="partyCard"><div class="partyEmoji" id="partyEmoji">✨🎉✨</div><div class="partyDuo" id="partyDuo">🕺💃</div><div class="partyTitle" id="partyTitle">أحلى ثنائي!</div><div class="partySub" id="partySub">خلصتوا المرحلة سوا</div><button class="partyClose" id="partyClose">يلا عالمرحلة الجاية</button></div></div><div class="topbar"><div class="brand"><b>سباق سندس وفادي <span style="color:#d8b879">✦</span></b><small>سباق ثنائي · LIVE RACE</small></div><div class="topright"><div class="roomtag" id="roomTag">بدون غرفة</div><button class="iconbtn" id="gamesBtn" title="الألعاب الثنائية">🎮 ألعابنا</button><button class="iconbtn" id="soundBtn" title="الصوت">♫</button></div></div>
 <div id="sceneObjective">جهّزوا المغامرة…</div><button id="viewToggle" class="viewToggle" title="إعدادات الرؤية" aria-label="إعدادات الرؤية">◉</button><div class="viewZoom" id="viewZoom"><small>مسافة الرؤية</small><button id="zoomNear">قريب</button><button id="zoomMid" class="active">متوسط</button><button id="zoomFar">بعيد</button></div><div class="bottom"><div class="playerchips" id="players"><span class="chip">بانتظار اللاعبين</span></div><div class="bottomActions"><button class="miniAction" id="mapBtn">🗺️ الخريطة</button><button class="miniAction" id="stageBtn">📖 دفتر الأدلة</button><button class="miniAction" id="checkpointBtn">💾 حفظ النقطة</button><button class="resetMini" id="resetStageBtn" title="إعادة المرحلة بموافقة اللاعبين الاثنين" aria-label="إعادة المرحلة">↻</button></div></div>
 <button class="chatToggle" id="chatToggle" aria-label="فتح الدردشة">💬 الدردشة</button><button class="hintQuick" id="hintQuickBtn" aria-label="طلب تلميح">💡 تلميح</button><div class="chatbox" id="chatbox"><div class="chathead"><span>حديث بيناتكم</span><button id="closeChat" style="background:none;border:0;color:#d9c08b">✕</button></div><div class="messages" id="messages"><div class="msg"><small>دليل المغامرة</small>أهلاً بكما. الطريق لا ينفتح إلا بالتعاون.</div></div><form class="chatform" id="chatForm"><input id="chatInput" maxlength="180" placeholder="اكتب رسالة..." autocomplete="off"><button>إرسال</button></form></div>
 <div id="mapPanel" class="modalPanel"><div class="modalCard"><button class="modalX" id="closeMap">✕</button><h3>خريطة المغامرة</h3><p id="mapCaption">موقعكما الحالي داخل العالم</p><div id="miniMap"><div class="mapNorth">شمال ↑</div><svg id="mapTrace" viewBox="0 0 1900 1250" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><rect x="0" y="0" width="1900" height="1250" fill="#34443c"/><rect x="75" y="90" width="1760" height="1080" rx="16" fill="#56614a" stroke="#b9a77a" stroke-width="24"/><path d="M75 420H1835 M75 790H1835 M520 90V1170 M1040 90V1170 M1450 90V1170" stroke="#d5c69a" stroke-width="13" opacity=".5"/><ellipse cx="940" cy="650" rx="390" ry="250" fill="#80694b" stroke="#d6bb80" stroke-width="14"/><g fill="#8b7657" stroke="#d5bd8a" stroke-width="12"><rect x="330" y="300" width="190" height="145" rx="18"/><rect x="850" y="260" width="170" height="100" rx="12"/><rect x="1250" y="500" width="180" height="120" rx="12"/></g><g fill="#e5d2a3" font-size="42" font-weight="bold"><text x="420" y="380" text-anchor="middle">المكتبة</text><text x="940" y="650" text-anchor="middle">القاعة</text><text x="1510" y="1070" text-anchor="middle">البوابة</text></g><polyline id="traceMe" fill="none" stroke="#e6b17d" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><polyline id="traceRemote" fill="none" stroke="#8fc5ba" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/></svg><div class="mapDot" id="mapMe">ف</div><div class="mapDot partner" id="mapRemote">س</div><div class="mapRoute"></div></div><div class="mapZoom"><button id="mapFull" class="active">العالم كامل</button><button id="mapNear">محيطكما</button><button id="mapCenter">موقعي</button></div><div class="mapLegend"><span>● فادي</span><span>● سندس / الشريك</span></div><div id="mapStageInfo"></div></div></div>
@@ -99,6 +131,17 @@ body.raceStarting #raceControls{display:flex!important}body.raceStarting #raceGo
 <div class="overlay hidden" id="waiting"><div class="panel giftPanel"><div class="sigil">♡</div><h1>غرفة السباق جاهزة</h1><p>ابعث رابط الغرفة لشريكك. بعد ما يدخل، اضغطوا «ابدأ السباق» وانطلقوا!</p><div id="shareCode" style="font-size:34px;letter-spacing:7px;color:#e8c78b;font-weight:900;margin:15px"></div><button class="primary" id="shareWhatsApp">💚 دعوة سندس عبر واتساب</button><button class="secondary" id="copyCode">نسخ الكود</button><button class="secondary" id="startSolo">ابدأ استكشاف المكان بانتظار شريكك</button></div></div>
 <div id="puzzle"><div class="puzzlePanel"><div style="color:#e8c78b;font-size:12px">قفل الرموز القديم</div><h2 style="margin:7px 0">رتّبوا الأختام</h2><p style="color:#b8c5c2;font-size:12px">الترتيب الصحيح مخفي في النقش قرب المكتبة.</p><div class="runes"><button class="rune" data-rune="moon">☾</button><button class="rune" data-rune="leaf">❧</button><button class="rune" data-rune="star">✦</button></div><button class="primary" id="submitPuzzle">تثبيت الترتيب</button><button class="secondary" id="cancelPuzzle">رجوع للممر</button></div></div>
 </div>
+
+<div id="gamesHub" aria-label="مركز الألعاب الثنائية"><div class="gamesWrap"><div class="gamesHead"><h2>🎮 ألعاب سندس وفادي</h2><button class="gamesClose" id="gamesHubClose">إغلاق ✕</button></div><p class="gamesIntro">اختاروا لعبة، وكل لعبة إلها غرفة مشتركة مستقلة. افتحوا نفس الغرفة واختاروا نفس اللعبة حتى تلعبوا سوا.</p><div class="gameCards">
+<button class="gameCard" data-minigame="xo"><span class="gIcon">⭕❌</span><b>XO</b><small>إكس ضد دائرة · دور بدور</small></button>
+<button class="gameCard" data-minigame="rps"><span class="gIcon">✊✋✌️</span><b>حجر ورقة مقص</b><small>اختاروا بنفس الوقت وشوفوا مين ربح</small></button>
+<button class="gameCard" data-minigame="speed"><span class="gIcon">⚡</span><b>تحدي السرعة</b><small>مين بيوصل لـ 20 ضغطة أول؟</small></button>
+</div><div class="gameRoomLine" id="gamesRoomLine">غرفة الألعاب: بانتظار الدخول</div><p class="gamesIntro">اسم اللعبة ورمز غرفتها بيظهروا دائماً داخل اللعبة حتى ما تختلط عليكم الغرف.</p></div></div>
+<div id="miniGameScreen"><div class="gamesWrap"><div class="gamesHead"><h2 id="miniGameTitle">اللعبة</h2><button class="gamesClose" id="miniGameBack">كل الألعاب ↩</button></div><div class="gameRoomLine" id="miniRoomName"></div><div class="miniStatus" id="miniStatus">بانتظار الشريك…</div>
+<div id="xoView" style="display:none"><div class="xoBoard" id="xoBoard"><button class="xoCell" data-xo="0" aria-label="خانة 1"></button><button class="xoCell" data-xo="1" aria-label="خانة 2"></button><button class="xoCell" data-xo="2" aria-label="خانة 3"></button><button class="xoCell" data-xo="3" aria-label="خانة 4"></button><button class="xoCell" data-xo="4" aria-label="خانة 5"></button><button class="xoCell" data-xo="5" aria-label="خانة 6"></button><button class="xoCell" data-xo="6" aria-label="خانة 7"></button><button class="xoCell" data-xo="7" aria-label="خانة 8"></button><button class="xoCell" data-xo="8" aria-label="خانة 9"></button></div><div class="miniActions"><button id="xoReset">إعادة الجولة ↻</button></div></div>
+<div id="rpsView" style="display:none"><div class="rpsChoices"><button data-rps="rock">✊<small>حجر</small></button><button data-rps="paper">✋<small>ورقة</small></button><button data-rps="scissors">✌️<small>مقص</small></button></div><div class="miniActions"><button id="rpsAgain">جولة جديدة ↻</button></div></div>
+<div id="speedView" style="display:none"><div class="speedScores"><div>أنت<b id="speedMe">0 / 20</b></div><div id="speedThemName">الشريك<b id="speedThem">0 / 20</b></div></div><button class="speedTap" id="speedTap">اضغط بسرعة! ⚡</button><div class="miniActions"><button id="speedReset">إعادة التحدي ↻</button></div></div>
+</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://bpfqyraojccezipknkuz.supabase.co";
@@ -564,6 +607,59 @@ requestAnimationFrame(tick);try{const saved=localStorage.getItem("campaign-"+roo
 
 /* The player enters the shared lobby with one deliberate tap. */
 (()=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){saveCheckpoint(false);try{if(roomCode){localStorage.setItem('mpcode',roomCode);localStorage.setItem('mpid',playerId);localStorage.setItem('mpname',playerName)}}catch{}}});})();;
+
+
+/* Independent realtime rooms for each two-player mini game. */
+let miniChannel=null,miniGameId="",miniState=null,miniPicks={},miniTapCounts={1:0,2:0},miniWinner=null;
+const miniNames={xo:"XO · إكس ودائرة",rps:"حجر ورقة مقص",speed:"تحدي السرعة"};
+function miniRoomLabel(id){return roomCode+"-"+id.toUpperCase()}
+function miniSend(event,payload){if(miniChannel)miniChannel.send({type:"broadcast",event,payload:{...payload,from:playerId,game:miniGameId}})}
+function miniSetStatus(t){$("miniStatus").textContent=t}
+function miniOpenHub(){if(!roomCode||!channel){toast("ادخلوا الغرفة المشتركة أولاً");return}$("gamesRoomLine").textContent="غرفة اللعب الأساسية: "+roomCode;$("gamesHub").classList.add("show")}
+function miniCloseHub(){$("gamesHub").classList.remove("show")}
+function miniRender(){
+ if(miniGameId==="xo"){
+  const b=miniState?.board||Array(9).fill("");document.querySelectorAll("[data-xo]").forEach(el=>{const v=b[Number(el.dataset.xo)]||"";el.textContent=v;el.classList.toggle("o",v==="O");el.disabled=!!v||!!miniState?.winner||miniState?.turn!==slot});
+  const win=miniState?.winner;miniSetStatus(win?(win==="draw"?"تعادل! 🤝":(win==="X"?"❌ فاز!":"⭕ فازت!") ):miniState?.turn===slot?"دورك أنت":"دور الشريك");
+ }else if(miniGameId==="rps"){
+  const me=miniPicks[slot],them=miniPicks[slot===1?2:1];document.querySelectorAll("[data-rps]").forEach(el=>el.disabled=!!me);
+  if(me&&them){const labels={rock:"حجر ✊",paper:"ورقة ✋",scissors:"مقص ✌️"};let result="تعادل 🤝";if(me!==them){const win=(me==="rock"&&them==="scissors")||(me==="paper"&&them==="rock")||(me==="scissors"&&them==="paper");result=win?"فزت بهالجولة! 🎉":"الشريك ربح هالجولة 😄"}miniSetStatus("أنت: "+labels[me]+" · الشريك: "+labels[them]+" — "+result)}
+  else if(me)miniSetStatus("اختيارك تسجّل… بانتظار اختيار الشريك");else miniSetStatus(them?"الشريك اختار — دورك!":"اختاروا بنفس الوقت");
+ }else if(miniGameId==="speed"){
+  $("speedMe").textContent=(miniTapCounts[slot]||0)+" / 20";$("speedThem").textContent=(miniTapCounts[slot===1?2:1]||0)+" / 20";$("speedThemName").firstChild.textContent=remote.name||"الشريك";
+  $("speedTap").disabled=!!miniWinner||!remote.online;
+  miniSetStatus(miniWinner?(miniWinner===slot?"أنت فزت! ⚡🏆":"الشريك سبقك! ⚡"):"أول واحد بيوصل لـ 20 ضغطة بيربح!");
+ }
+}
+function miniHandleState(p){if(p.game!==miniGameId)return;if(miniGameId==="xo"&&p.state){miniState=p.state;miniRender()}if(miniGameId==="rps"&&p.picks){miniPicks=p.picks;miniRender()}if(miniGameId==="speed"&&p.counts){miniTapCounts=p.counts;miniWinner=p.winner||null;miniRender()}}
+async function miniOpenGame(id){
+ if(!roomCode||!playerId){toast("ادخلوا الغرفة أولاً");return}
+ miniCloseHub();miniGameId=id;miniState={board:Array(9).fill(""),turn:1,winner:null};miniPicks={};miniTapCounts={1:0,2:0};miniWinner=null;
+ $("miniGameTitle").textContent=miniNames[id];$("miniRoomName").textContent=miniNames[id]+" · غرفة "+miniRoomLabel(id);
+ ["xo","rps","speed"].forEach(x=>$(x+"View").style.display=x===id?"block":"none");
+ $("miniGameScreen").classList.add("show");miniSetStatus("جارٍ الاتصال بغرفة "+miniNames[id]+"…");
+ if(miniChannel){try{await db.removeChannel(miniChannel)}catch{}miniChannel=null}
+ miniChannel=db.channel("mini-"+roomCode+"-"+id,{config:{broadcast:{self:false},presence:{key:playerId}}});
+ miniChannel.on("broadcast",{event:"miniHello"},({payload})=>{if(payload.from!==playerId){if(id==="xo")miniSend("miniState",{state:miniState});if(id==="rps")miniSend("miniState",{picks:miniPicks});if(id==="speed")miniSend("miniState",{counts:miniTapCounts,winner:miniWinner})}});
+ miniChannel.on("broadcast",{event:"miniState"},({payload})=>miniHandleState(payload));
+ miniChannel.on("broadcast",{event:"xoMove"},({payload})=>{if(id!=="xo"||payload.from===playerId)return;miniState=payload.state;miniRender()});
+ miniChannel.on("broadcast",{event:"xoReset"},({payload})=>{if(id==="xo"&&payload.from!==playerId){miniState={board:Array(9).fill(""),turn:1,winner:null};miniRender()}});
+ miniChannel.on("broadcast",{event:"rpsPick"},({payload})=>{if(id==="rps"&&payload.from!==playerId){miniPicks[payload.slot]=payload.pick;miniRender()}});
+ miniChannel.on("broadcast",{event:"rpsReset"},({payload})=>{if(id==="rps"&&payload.from!==playerId){miniPicks={};miniRender()}});
+ miniChannel.on("broadcast",{event:"speedCount"},({payload})=>{if(id==="speed"&&payload.from!==playerId){miniTapCounts[payload.slot]=payload.count;if(payload.count>=20)miniWinner=payload.slot;miniRender()}});
+ miniChannel.on("broadcast",{event:"speedReset"},({payload})=>{if(id==="speed"&&payload.from!==playerId){miniTapCounts={1:0,2:0};miniWinner=null;miniRender()}});
+ miniChannel.subscribe(status=>{if(status==="SUBSCRIBED"){miniSetStatus(remote.online?"اتصلتوا بالغرفة — يلا نلعب!":"الغرفة جاهزة — بانتظار الشريك");miniSend("miniHello",{});miniRender()}});
+}
+function miniWinnerCheck(board){const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const line of lines){const [a,b,c]=line;if(board[a]&&board[a]===board[b]&&board[a]===board[c])return board[a]}return board.every(Boolean)?"draw":null}
+document.querySelectorAll("[data-minigame]").forEach(el=>el.addEventListener("click",()=>miniOpenGame(el.dataset.minigame)));
+$("gamesBtn").addEventListener("click",miniOpenHub);$("gamesHubClose").addEventListener("click",miniCloseHub);
+$("miniGameBack").addEventListener("click",()=>{$("miniGameScreen").classList.remove("show");miniOpenHub()});
+document.querySelectorAll("[data-xo]").forEach(el=>el.addEventListener("click",()=>{if(miniGameId!=="xo"||miniState.turn!==slot||miniState.winner)return;const board=miniState.board.slice(),i=Number(el.dataset.xo);if(board[i])return;board[i]=slot===1?"X":"O";miniState={board,turn:slot===1?2:1,winner:miniWinnerCheck(board)};miniRender();miniSend("xoMove",{state:miniState})}));
+$("xoReset").addEventListener("click",()=>{miniState={board:Array(9).fill(""),turn:1,winner:null};miniRender();miniSend("xoReset",{})});
+document.querySelectorAll("[data-rps]").forEach(el=>el.addEventListener("click",()=>{if(miniGameId!=="rps"||miniPicks[slot])return;miniPicks[slot]=el.dataset.rps;miniRender();miniSend("rpsPick",{slot,pick:el.dataset.rps})}));
+$("rpsAgain").addEventListener("click",()=>{miniPicks={};miniRender();miniSend("rpsReset",{})});
+$("speedTap").addEventListener("click",()=>{if(miniGameId!=="speed"||miniWinner||!remote.online)return;miniTapCounts[slot]=Math.min(20,(miniTapCounts[slot]||0)+1);if(miniTapCounts[slot]>=20)miniWinner=slot;miniRender();miniSend("speedCount",{slot,count:miniTapCounts[slot]})});
+$("speedReset").addEventListener("click",()=>{miniTapCounts={1:0,2:0};miniWinner=null;miniRender();miniSend("speedReset",{})});
 
 </script>
 
