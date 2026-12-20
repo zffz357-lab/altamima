@@ -616,7 +616,8 @@ requestAnimationFrame(tick);try{const saved=localStorage.getItem("campaign-"+roo
 
 /* Independent realtime rooms for each two-player mini game. */
 let miniChannel=null,miniGameId="",miniState=null,miniPicks={},miniTapCounts={1:0,2:0},miniWinner=null;
-const miniNames={xo:"XO · إكس ودائرة",rps:"حجر ورقة مقص",speed:"تحدي السرعة",penalty:"ركلات الترجيح"};\nlet penaltyState={round:0,goals:{1:0,2:0},picks:{},history:[],winner:null};
+const miniNames={xo:"XO · إكس ودائرة",rps:"حجر ورقة مقص",speed:"تحدي السرعة",penalty:"ركلات الترجيح"};
+let penaltyState={round:0,goals:{1:0,2:0},picks:{},history:[],winner:null};
 function miniRoomLabel(id){return "ثابتة"}
 function miniSend(event,payload){if(miniChannel)miniChannel.send({type:"broadcast",event,payload:{...payload,from:playerId,game:miniGameId}})}
 function miniSetStatus(t){$("miniStatus").textContent=t}
@@ -652,7 +653,9 @@ async function miniOpenGame(id){
  miniChannel.on("broadcast",{event:"rpsPick"},({payload})=>{if(id==="rps"&&payload.from!==playerId){miniPicks[payload.slot]=payload.pick;miniRender()}});
  miniChannel.on("broadcast",{event:"rpsReset"},({payload})=>{if(id==="rps"&&payload.from!==playerId){miniPicks={};miniRender()}});
  miniChannel.on("broadcast",{event:"speedCount"},({payload})=>{if(id==="speed"&&payload.from!==playerId){miniTapCounts[payload.slot]=payload.count;if(payload.count>=20)miniWinner=payload.slot;miniRender()}});
- miniChannel.on("broadcast",{event:"speedReset"},({payload})=>{if(id==="speed"&&payload.from!==playerId){miniTapCounts={1:0,2:0};miniWinner=null;miniRender()}});\n miniChannel.on("broadcast",{event:"penaltyPick"},({payload})=>{if(id==="penalty"&&payload.from!==playerId)penaltyReceivePick(payload)});\n miniChannel.on("broadcast",{event:"penaltyState"},({payload})=>{if(id==="penalty"&&payload.from!==playerId&&payload.penalty){penaltyState=payload.penalty;miniRender()}});\n miniChannel.on("broadcast",{event:"penaltyReset"},({payload})=>{if(id==="penalty"&&payload.from!==playerId){penaltyState={round:0,goals:{1:0,2:0},picks:{},history:[],winner:null};miniRender()}});
+ miniChannel.on("broadcast",{event:"speedReset"},({payload})=>{if(id==="speed"&&payload.from!==playerId){miniTapCounts={1:0,2:0};miniWinner=null;miniRender()}});
+ miniChannel.on("broadcast",{event:"penaltyPick"},({payload})=>{if(id==="penalty"&&payload.from!==playerId)penaltyReceivePick(payload)});
+ miniChannel.on("broadcast",{event:"penaltyState"},({payload})=>{if(id==="penalty"&&payload.from!==playerId&&payload.penalty){penaltyState=payload.penalty;miniRender()}});\n miniChannel.on("broadcast",{event:"penaltyReset"},({payload})=>{if(id==="penalty"&&payload.from!==playerId){penaltyState={round:0,goals:{1:0,2:0},picks:{},history:[],winner:null};miniRender()}});
  miniChannel.subscribe(status=>{if(status==="SUBSCRIBED"){miniSetStatus(remote.online?"اتصلتوا بالغرفة — يلا نلعب!":"الغرفة جاهزة — بانتظار الشريك");miniSend("miniHello",{});miniRender()}});
 }
 function miniWinnerCheck(board){const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const line of lines){const [a,b,c]=line;if(board[a]&&board[a]===board[b]&&board[a]===board[c])return board[a]}return board.every(Boolean)?"draw":null}
@@ -664,7 +667,8 @@ $("xoReset").addEventListener("click",()=>{miniState={board:Array(9).fill(""),tu
 document.querySelectorAll("[data-rps]").forEach(el=>el.addEventListener("click",()=>{if(miniGameId!=="rps"||miniPicks[slot])return;miniPicks[slot]=el.dataset.rps;miniRender();miniSend("rpsPick",{slot,pick:el.dataset.rps})}));
 $("rpsAgain").addEventListener("click",()=>{miniPicks={};miniRender();miniSend("rpsReset",{})});
 $("speedTap").addEventListener("click",()=>{if(miniGameId!=="speed"||miniWinner||!remote.online)return;miniTapCounts[slot]=Math.min(20,(miniTapCounts[slot]||0)+1);if(miniTapCounts[slot]>=20)miniWinner=slot;miniRender();miniSend("speedCount",{slot,count:miniTapCounts[slot]})});
-$("speedReset").addEventListener("click",()=>{miniTapCounts={1:0,2:0};miniWinner=null;miniRender();miniSend("speedReset",{})});\n
+$("speedReset").addEventListener("click",()=>{miniTapCounts={1:0,2:0};miniWinner=null;miniRender();miniSend("speedReset",{})});
+
 function penaltyShooter(round){return round%2===0?1:2}
 function penaltyRenderNames(){ $("penaltyName1").textContent=slot===1?(playerName||"فادي"):(remote.name||"فادي"); $("penaltyName2").textContent=slot===2?(playerName||"سندس"):(remote.name||"سندس"); }
 function miniRenderPenalty(){
