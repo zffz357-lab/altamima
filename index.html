@@ -115,6 +115,10 @@ body.raceStarting #raceControls{display:flex!important}body.raceStarting #raceGo
 .speedScores b{display:block;font-size:24px;margin-top:5px}
 @media(max-width:420px){.gameCards{grid-template-columns:1fr 1fr}.gamesWrap{padding:16px}.gameCard{min-height:112px;padding:12px 10px}}
 
+/* Dedicated games lobby: retire the old race interface */
+body.gamesOnly #stage,body.gamesOnly #sceneObjective,body.gamesOnly #viewToggle,body.gamesOnly .viewZoom,body.gamesOnly .bottom,body.gamesOnly .chatToggle,body.gamesOnly .hintQuick,body.gamesOnly #chatbox{display:none!important}
+body.gamesOnly{overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#28433d 0%,#101d27 65%,#08121a 100%)}
+body.gamesOnly .topbar{z-index:65}
 </style>
 </head>
 <body class="raceReady">
@@ -189,7 +193,7 @@ async function enterRoom(code="",isCreate=false,isRestore=false){
   $("roomTag").textContent=roomCode;
   hideOverlay("lobby");
   hideOverlay("waiting");
-  await connectChannel();
+  await connectChannel();\n  document.body.classList.add("gamesOnly");miniOpenHub();
  }catch(e){toast("ما زبط الاتصال: "+(e.message||"تحقق من الكود وحاول مرة ثانية"));console.error(e)}
 }
 async function connectChannel(){
@@ -623,7 +627,8 @@ requestAnimationFrame(tick);try{const saved=localStorage.getItem("campaign-"+roo
 /* Independent realtime rooms for each two-player mini game. */
 let miniChannel=null,miniGameId="",miniState=null,miniPicks={},miniTapCounts={1:0,2:0},miniWinner=null;
 const miniNames={xo:"XO · إكس ودائرة",rps:"حجر ورقة مقص",speed:"تحدي السرعة",penalty:"ركلات الترجيح",sniper:"مبارزة القناصين",sword:"مبارزة السيوف",paintball:"حرب كرات الطلاء"};
-let penaltyState={round:0,goals:{1:0,2:0},picks:{},history:[],winner:null};\nlet duelState={game:"",round:0,score:{1:0,2:0},hp:{1:100,2:100},picks:{},log:[],winner:null};
+let penaltyState={round:0,goals:{1:0,2:0},picks:{},history:[],winner:null};
+let duelState={game:"",round:0,score:{1:0,2:0},hp:{1:100,2:100},picks:{},log:[],winner:null};
 function miniRoomLabel(id){return "ثابتة"}
 function miniSend(event,payload){if(miniChannel)miniChannel.send({type:"broadcast",event,payload:{...payload,from:playerId,game:miniGameId}})}
 function miniSetStatus(t){$("miniStatus").textContent=t}
@@ -639,7 +644,8 @@ function miniRender(){
   else if(me)miniSetStatus("اختيارك تسجّل… بانتظار اختيار الشريك");else miniSetStatus(them?"الشريك اختار — دورك!":"اختاروا بنفس الوقت");
  }else if(miniGameId==="penalty"){
   miniRenderPenalty();
- }else if(["sniper","sword","paintball"].includes(miniGameId)){miniRenderDuel();\n }else if(miniGameId==="speed"){
+ }else if(["sniper","sword","paintball"].includes(miniGameId)){miniRenderDuel();
+ }else if(miniGameId==="speed"){
   $("speedMe").textContent=(miniTapCounts[slot]||0)+" / 20";$("speedThem").textContent=(miniTapCounts[slot===1?2:1]||0)+" / 20";$("speedThemName").firstChild.textContent=remote.name||"الشريك";
   $("speedTap").disabled=!!miniWinner||!remote.online;
   miniSetStatus(miniWinner?(miniWinner===slot?"أنت فزت! ⚡🏆":"الشريك سبقك! ⚡"):"أول واحد بيوصل لـ 20 ضغطة بيربح!");
@@ -650,7 +656,8 @@ async function miniOpenGame(id){
  if(!playerId){toast("اختار شخصيتك أولاً");return}
  miniCloseHub();miniGameId=id;miniState={board:Array(9).fill(""),turn:1,winner:null};miniPicks={};miniTapCounts={1:0,2:0};miniWinner=null;
  $("miniGameTitle").textContent=miniNames[id];$("miniRoomName").textContent=miniNames[id]+" · غرفة "+miniRoomLabel(id);
- ["xo","rps","speed","penalty","sniper","sword","paintball"].forEach(x=>$(x+"View").style.display=x===id?"block":"none");\n if(["sniper","sword","paintball"].includes(id))duelState={game:id,round:0,score:{1:0,2:0},hp:{1:id==="sword"?100:3,2:id==="sword"?100:3},picks:{},log:[],winner:null};
+ ["xo","rps","speed","penalty","sniper","sword","paintball"].forEach(x=>$(x+"View").style.display=x===id?"block":"none");
+ if(["sniper","sword","paintball"].includes(id))duelState={game:id,round:0,score:{1:0,2:0},hp:{1:id==="sword"?100:3,2:id==="sword"?100:3},picks:{},log:[],winner:null};
  $("miniGameScreen").classList.add("show");miniSetStatus("جارٍ الاتصال بغرفة "+miniNames[id]+"…");
  if(miniChannel){try{await db.removeChannel(miniChannel)}catch{}miniChannel=null}
  miniChannel=db.channel("fadi-sondos-fixed-"+id+"-v1",{config:{broadcast:{self:false},presence:{key:playerId}}});
@@ -664,7 +671,10 @@ async function miniOpenGame(id){
  miniChannel.on("broadcast",{event:"speedReset"},({payload})=>{if(id==="speed"&&payload.from!==playerId){miniTapCounts={1:0,2:0};miniWinner=null;miniRender()}});
  miniChannel.on("broadcast",{event:"penaltyPick"},({payload})=>{if(id==="penalty"&&payload.from!==playerId)penaltyReceivePick(payload)});
  miniChannel.on("broadcast",{event:"penaltyState"},({payload})=>{if(id==="penalty"&&payload.from!==playerId&&payload.penalty){penaltyState=payload.penalty;miniRender()}});
- miniChannel.on("broadcast",{event:"penaltyReset"},({payload})=>{if(id==="penalty"&&payload.from!==playerId){penaltyState={round:0,goals:{1:0,2:0},picks:{},history:[],winner:null};miniRender()}});\n miniChannel.on("broadcast",{event:"duelPick"},({payload})=>{if(id===payload.game&&payload.from!==playerId){duelState.picks[payload.slot]=payload.choice;if(slot===1)duelResolve();miniRender()}});\n miniChannel.on("broadcast",{event:"duelState"},({payload})=>{if(id===payload.game&&payload.from!==playerId&&payload.duel){duelState=payload.duel;miniRender()}});\n miniChannel.on("broadcast",{event:"duelReset"},({payload})=>{if(id===payload.game&&payload.from!==playerId){duelState={game:id,round:0,score:{1:0,2:0},hp:{1:id==="sword"?100:3,2:id==="sword"?100:3},picks:{},log:[],winner:null};miniRender()}});
+ miniChannel.on("broadcast",{event:"penaltyReset"},({payload})=>{if(id==="penalty"&&payload.from!==playerId){penaltyState={round:0,goals:{1:0,2:0},picks:{},history:[],winner:null};miniRender()}});
+ miniChannel.on("broadcast",{event:"duelPick"},({payload})=>{if(id===payload.game&&payload.from!==playerId){duelState.picks[payload.slot]=payload.choice;if(slot===1)duelResolve();miniRender()}});
+ miniChannel.on("broadcast",{event:"duelState"},({payload})=>{if(id===payload.game&&payload.from!==playerId&&payload.duel){duelState=payload.duel;miniRender()}});
+ miniChannel.on("broadcast",{event:"duelReset"},({payload})=>{if(id===payload.game&&payload.from!==playerId){duelState={game:id,round:0,score:{1:0,2:0},hp:{1:id==="sword"?100:3,2:id==="sword"?100:3},picks:{},log:[],winner:null};miniRender()}});
  miniChannel.subscribe(status=>{if(status==="SUBSCRIBED"){miniSetStatus(remote.online?"اتصلتوا بالغرفة — يلا نلعب!":"الغرفة جاهزة — بانتظار الشريك");miniSend("miniHello",{});miniRender()}});
 }
 function miniWinnerCheck(board){const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const line of lines){const [a,b,c]=line;if(board[a]&&board[a]===board[b]&&board[a]===board[c])return board[a]}return board.every(Boolean)?"draw":null}
