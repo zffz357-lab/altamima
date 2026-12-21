@@ -159,6 +159,11 @@ body.gamesOnly .topbar{z-index:65}
 @keyframes titleShine{from{text-shadow:0 0 4px #e8c78b22}to{text-shadow:0 0 20px #e8c78b99}}
 @keyframes roleFloat{0%,100%{translate:0 0}50%{translate:0 -4px}}
 @keyframes buttonBreathe{0%,100%{box-shadow:0 5px 16px #0004,0 0 0 0 #e8c78b00}50%{box-shadow:0 8px 24px #0007,0 0 0 5px #e8c78b22}}
+
+/* Critical visibility fix: keep the initial character-selection screen above the scene */
+#lobby:not(.hidden){position:fixed!important;inset:0!important;z-index:99999!important;display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;isolation:isolate}
+#lobby:not(.hidden)>.giftPanel{position:relative;z-index:1;max-height:calc(100dvh - 24px);overflow-y:auto}
+@media(max-width:600px){#lobby:not(.hidden){padding:12px!important}#lobby:not(.hidden)>.giftPanel{width:min(440px,100%);padding:20px 17px}}
 </style>
 </head>
 <body class="raceReady">
