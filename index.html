@@ -917,6 +917,31 @@ $("penaltyReset").addEventListener("click",()=>{penaltyState={round:0,goals:{1:0
   [fadi,sondos].forEach(function(btn){if(btn){btn.style.pointerEvents="auto";btn.style.position="relative";btn.style.zIndex="5";}});
   var choices=document.querySelector(".roleChoices");
   if(choices){choices.style.pointerEvents="auto";choices.style.position="relative";choices.style.zIndex="5";}
+
+  /* Keep room entry alive even if an earlier legacy initializer fails. */
+  var enter=document.getElementById("createBtn");
+  if(enter) enter.addEventListener("click",async function(e){
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    var name=(document.getElementById("nickname")||{}).value||window.selectedCharacter||"";
+    if(name!=="فادي"&&name!=="سندس"){
+      if(typeof window.toast==="function") window.toast("اختار شخصيتك أولاً: أنا شاب أو أنا بنت");
+      return;
+    }
+    selectedCharacter=name;
+    window.selectedCharacter=name;
+    enter.disabled=true;
+    enter.textContent="⏳ عم نتصل بالغرفة…";
+    try{
+      if(typeof window.enterRoom!=="function") throw new Error("تعذر تحميل وظيفة دخول الغرفة؛ حدّث الصفحة وحاول مجدداً");
+      await window.enterRoom("",false);
+    }catch(err){
+      if(typeof window.toast==="function") window.toast("تعذر الدخول: "+(err&&err.message?err.message:"خطأ غير معروف"));
+    }finally{
+      enter.disabled=false;
+      enter.textContent="🚪 دخول الغرفة المشتركة";
+    }
+  },true);
 })();
 </script>
 </body></html>
