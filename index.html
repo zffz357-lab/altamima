@@ -88,15 +88,25 @@ body.raceStarting #raceControls{display:flex!important}body.raceStarting #raceGo
 #gamesBtn{border:1px solid #e8c78b88;background:linear-gradient(135deg,#d9bd80,#a77b49);color:#172127;font-weight:900;padding:0 12px;width:auto;font-size:12px}
 #gamesHub,#miniGameScreen{display:none;position:fixed;z-index:60;inset:0;background:linear-gradient(145deg,#09151df2,#132a2af5);backdrop-filter:blur(16px);padding:16px;overflow:auto;place-items:center}
 #gamesHub.show,#miniGameScreen.show{display:grid}
-.gamesWrap{width:min(820px,100%);max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #d9bd8066;border-radius:24px;padding:20px;background:linear-gradient(145deg,#1d3435,#101d27);box-shadow:0 20px 70px #000b}
+.gamesWrap{width:min(820px,100%);max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #d9bd8066;border-radius:26px;padding:20px;background:radial-gradient(ellipse at 12% 0%,#45605a 0%,transparent 42%),linear-gradient(145deg,#1d3435,#101d27);box-shadow:0 24px 80px #000c;animation:hubArrive .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes hubArrive{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 .gamesHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.gamesHead h2{margin:0;color:#f0d39a;font-size:22px}
-.gamesClose{border:1px solid #ffffff25;background:#ffffff0b;border-radius:10px;padding:8px 12px}
-.gamesIntro{color:#bdcbc6;font-size:12px;line-height:1.8;margin:0 0 15px}
-.gameCards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.gameCard{border:1px solid #e8c78b55;background:linear-gradient(145deg,#ffffff12,#ffffff06);border-radius:17px;padding:15px 12px;text-align:right;min-height:120px;color:#fff}
-.gameCard:active{transform:scale(.98)}
-.gameCard .gIcon{font-size:30px;display:block;margin-bottom:8px}
+.gamesHead h2{margin:0;color:#f0d39a;font-size:22px;text-shadow:0 2px 18px #e8c78b33}
+.gamesClose{border:1px solid #ffffff30;background:linear-gradient(145deg,#ffffff18,#ffffff08);border-radius:13px;padding:9px 13px;transition:transform .18s,background .18s,box-shadow .18s;box-shadow:0 5px 16px #0003}
+.gamesClose:hover{transform:translateY(-3px);background:#ffffff20;box-shadow:0 9px 22px #0005}
+.gamesClose:active{transform:translateY(2px) scale(.93)}
+.gamesIntro{color:#bdcbc6;font-size:12px;line-height:1.8;margin:0 0 18px}
+.gameCards{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.gameCard{position:relative;isolation:isolate;overflow:hidden;border:1px solid #e8c78b66;background:linear-gradient(145deg,#ffffff18,#ffffff06 68%),radial-gradient(circle at 90% 0%,#e8c78b22,transparent 55%);border-radius:19px;padding:16px 13px;text-align:right;min-height:126px;color:#fff;box-shadow:0 9px 22px #0003;transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .22s,box-shadow .22s,background .22s;animation:cardDrift 4.8s ease-in-out infinite;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.gameCard:nth-child(2n){animation-delay:-1.1s}.gameCard:nth-child(3n){animation-delay:-2.2s}.gameCard:nth-child(4n){animation-delay:-3.1s}
+@keyframes cardDrift{0%,100%{translate:0 0}50%{translate:0 -4px}}
+.gameCard::after{content:"";position:absolute;inset:auto -25% -65% 35%;height:100%;border-radius:50%;background:radial-gradient(ellipse,#e8c78b18,transparent 68%);z-index:-1;transition:transform .35s}
+.gameCard:hover{transform:translateY(-7px) scale(1.025);border-color:#f0d39a;box-shadow:0 16px 34px #0006,0 0 22px #e8c78b18}
+.gameCard:active{animation:none;translate:0 3px;transform:scale(.94);box-shadow:0 3px 8px #0006;background:linear-gradient(145deg,#e8c78b33,#ffffff0a)}
+.gameCard:focus-visible,.gamesClose:focus-visible{outline:3px solid #f4d99e;outline-offset:3px}
+.gameCard .gIcon{font-size:32px;display:block;margin-bottom:9px;filter:drop-shadow(0 5px 7px #0006);transform-origin:center;transition:transform .28s}
+.gameCard:hover .gIcon{transform:translateY(-4px) rotate(-7deg) scale(1.12)}
+.gameCard:active .gIcon{transform:scale(.82) rotate(5deg)}
 .gameCard b{display:block;color:#f2d69f;font-size:15px}
 .gameCard small{display:block;color:#bdc9c4;font-size:10px;line-height:1.6;margin-top:5px}
 .gameRoomLine{margin:13px 0;padding:10px;border:1px dashed #d9bd8055;border-radius:12px;color:#e8c78b;text-align:center;font-size:12px;letter-spacing:1px}
