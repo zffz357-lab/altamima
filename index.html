@@ -691,7 +691,7 @@ requestAnimationFrame(tick);try{const saved=localStorage.getItem("campaign-"+roo
 
 
 /* Independent realtime rooms for each two-player mini game. */
-let miniChannel=null,miniGameId="",miniState=null,miniPicks={},miniTapCounts={1:0,2:0},miniWinner=null;
+let miniChannel=null,miniGameId="",miniState=null,miniPicks={},miniTapCounts={1:0,2:0},miniWinner=null,miniRemoteOnline=false;
 const miniNames={xo:"XO · إكس ودائرة",rps:"حجر ورقة مقص",speed:"تحدي السرعة",penalty:"ركلات الترجيح",sniper:"مبارزة القناصين",sword:"مبارزة السيوف",paintball:"حرب كرات الطلاء"};
 let penaltyState={round:0,goals:{1:0,2:0},picks:{},history:[],winner:null};
 let duelState={game:"",round:0,score:{1:0,2:0},hp:{1:100,2:100},picks:{},log:[],winner:null};
@@ -714,7 +714,7 @@ function miniRender(){
  }else if(["sniper","sword","paintball"].includes(miniGameId)){miniRenderDuel();
  }else if(miniGameId==="speed"){
   $("speedMe").textContent=(miniTapCounts[slot]||0)+" / 20";$("speedThem").textContent=(miniTapCounts[slot===1?2:1]||0)+" / 20";$("speedThemName").firstChild.textContent=remote.name||"الشريك";
-  $("speedTap").disabled=!!miniWinner||!remote.online;
+  $("speedTap").disabled=!!miniWinner||!miniRemoteOnline;
   miniSetStatus(miniWinner?(miniWinner===slot?"أنت فزت! ⚡🏆":"الشريك سبقك! ⚡"):"أول واحد بيوصل لـ 20 ضغطة بيربح!");
  }
 }
@@ -826,36 +826,55 @@ function arenaOnEvent(p){
  if(p.kind==="sword"){const attacker=arenaState.players[p.slot];attacker.attackUntil=now+390;attacker.face=p.face||attacker.face;if(slot===1)arenaResolveMelee(p.slot)}
 }
 async function miniOpenGame(id){
- if(!playerId){pendingMiniGame=id;miniCloseHub();$("lobby").classList.remove("hidden");toast("اختار فادي أو سندس ثم ادخل الغرفة، ورح تفتح اللعبة المختارة مباشرة");$("roleFadi").focus();return}
- miniCloseHub();miniGameId=id;$("liveArena").classList.remove("active");miniState={board:Array(9).fill(""),turn:1,winner:null};miniPicks={};miniTapCounts={1:0,2:0};miniWinner=null;
- $("miniGameTitle").textContent=miniNames[id];$("miniRoomName").textContent=miniNames[id]+" · غرفة "+miniRoomLabel(id);
- ["xo","rps","speed","penalty","sniper","sword","paintball"].forEach(x=>$(x+"View").style.display=x===id?"block":"none");
- if(["sniper","sword","paintball"].includes(id))duelState={game:id,round:0,score:{1:0,2:0},hp:{1:id==="sword"?100:3,2:id==="sword"?100:3},picks:{},log:[],winner:null};
- $("miniGameScreen").classList.add("show");miniSetStatus("جارٍ الاتصال بغرفة "+miniNames[id]+"…");if(arenaDefs[id])arenaInit(id);
- if(miniChannel){try{await db.removeChannel(miniChannel)}catch{}miniChannel=null}
- miniChannel=db.channel("fadi-sondos-fixed-"+id+"-v1",{config:{broadcast:{self:false},presence:{key:playerId}}});
- miniChannel.on("broadcast",{event:"miniHello"},({payload})=>{if(payload.from!==playerId){if(id==="xo")miniSend("miniState",{state:miniState});if(id==="rps")miniSend("miniState",{picks:miniPicks});if(id==="speed")miniSend("miniState",{counts:miniTapCounts,winner:miniWinner});if(id==="penalty")miniSend("miniState",{penalty:penaltyState});if(["sniper","sword","paintball"].includes(id))miniSend("miniState",{duel:duelState});if(arenaDefs[id]&&arenaState)miniSend("arenaEvent",{kind:"snapshot",slot:0,game:id,state:arenaState})}});
- miniChannel.on("broadcast",{event:"miniState"},({payload})=>miniHandleState(payload));
-  miniChannel.on("broadcast",{event:"arenaEvent"},({payload})=>arenaOnEvent(payload));
- miniChannel.on("broadcast",{event:"xoMove"},({payload})=>{if(id!=="xo"||payload.from===playerId)return;miniState=payload.state;miniRender()});
- miniChannel.on("broadcast",{event:"xoReset"},({payload})=>{if(id==="xo"&&payload.from!==playerId){miniState={board:Array(9).fill(""),turn:1,winner:null};miniRender()}});
- miniChannel.on("broadcast",{event:"rpsPick"},({payload})=>{if(id==="rps"&&payload.from!==playerId){miniPicks[payload.slot]=payload.pick;miniRender()}});
- miniChannel.on("broadcast",{event:"rpsReset"},({payload})=>{if(id==="rps"&&payload.from!==playerId){miniPicks={};miniRender()}});
- miniChannel.on("broadcast",{event:"speedCount"},({payload})=>{if(id==="speed"&&payload.from!==playerId){miniTapCounts[payload.slot]=payload.count;if(payload.count>=20)miniWinner=payload.slot;miniRender()}});
- miniChannel.on("broadcast",{event:"speedReset"},({payload})=>{if(id==="speed"&&payload.from!==playerId){miniTapCounts={1:0,2:0};miniWinner=null;miniRender()}});
- miniChannel.on("broadcast",{event:"penaltyPick"},({payload})=>{if(id==="penalty"&&payload.from!==playerId)penaltyReceivePick(payload)});
- miniChannel.on("broadcast",{event:"penaltyState"},({payload})=>{if(id==="penalty"&&payload.from!==playerId&&payload.penalty){penaltyState=payload.penalty;miniRender()}});
- miniChannel.on("broadcast",{event:"penaltyReset"},({payload})=>{if(id==="penalty"&&payload.from!==playerId){penaltyState={round:0,goals:{1:0,2:0},picks:{},history:[],winner:null};miniRender()}});
- miniChannel.on("broadcast",{event:"duelPick"},({payload})=>{if(id===payload.game&&payload.from!==playerId){duelState.picks[payload.slot]=payload.choice;if(slot===1)duelResolve();miniRender()}});
- miniChannel.on("broadcast",{event:"duelState"},({payload})=>{if(id===payload.game&&payload.from!==playerId&&payload.duel){duelState=payload.duel;miniRender()}});
- miniChannel.on("broadcast",{event:"duelReset"},({payload})=>{if(id===payload.game&&payload.from!==playerId){duelState={game:id,round:0,score:{1:0,2:0},hp:{1:id==="sword"?100:3,2:id==="sword"?100:3},picks:{},log:[],winner:null};miniRender()}});
- miniChannel.subscribe(status=>{if(status==="SUBSCRIBED"){miniSetStatus(remote.online?"اتصلتوا بالغرفة — يلا نلعب!":"الغرفة جاهزة — بانتظار الشريك");miniSend("miniHello",{});miniRender()}});
+  if(!miniNames[id]){toast("اللعبة المطلوبة غير موجودة");return}
+  if(!playerId){pendingMiniGame=id;miniCloseHub();$("lobby").classList.remove("hidden");toast("اختار فادي أو سندس ثم ادخل الغرفة، ورح تفتح اللعبة المختارة مباشرة");$("roleFadi").focus();return}
+  miniCloseHub();cancelAnimationFrame(arenaRAF);arenaState=null;miniRemoteOnline=false;
+  if(miniChannel){const previous=miniChannel;miniChannel=null;try{await db.removeChannel(previous)}catch(err){console.warn("تعذر إغلاق قناة اللعبة السابقة",err)}}
+  miniGameId=id;miniState={board:Array(9).fill(""),turn:1,winner:null};miniPicks={};miniTapCounts={1:0,2:0};miniWinner=null;
+  $("miniGameTitle").textContent=miniNames[id];$("miniRoomName").textContent=miniNames[id]+" · غرفة ثابتة";
+  ["xo","rps","speed","penalty","sniper","sword","paintball"].forEach(x=>{const el=$(x+"View");if(el)el.style.display=x===id?"block":"none"});
+  if(["sniper","sword","paintball"].includes(id))duelState={game:id,round:0,score:{1:0,2:0},hp:{1:id==="sword"?100:3,2:id==="sword"?100:3},picks:{},log:[],winner:null};
+  $("miniGameScreen").classList.add("show");miniSetStatus("جارٍ الاتصال بغرفة "+miniNames[id]+"…");
+  if(arenaDefs[id])arenaInit(id);
+  const activeChannel=db.channel("fadi-sondos-fixed-"+id+"-v2",{config:{broadcast:{self:false},presence:{key:playerId}}});miniChannel=activeChannel;
+  activeChannel.on("broadcast",{event:"miniHello"},({payload})=>{if(payload.from!==playerId&&miniChannel===activeChannel){
+    if(id==="xo")miniSend("miniState",{state:miniState});if(id==="rps")miniSend("miniState",{picks:miniPicks});
+    if(id==="speed")miniSend("miniState",{counts:miniTapCounts,winner:miniWinner});if(id==="penalty")miniSend("miniState",{penalty:penaltyState});
+    if(["sniper","sword","paintball"].includes(id))miniSend("miniState",{duel:duelState});
+    if(arenaDefs[id]&&arenaState)miniSend("arenaEvent",{kind:"snapshot",slot:0,game:id,state:arenaState});
+  }});
+  activeChannel.on("broadcast",{event:"miniState"},({payload})=>miniHandleState(payload));
+  activeChannel.on("broadcast",{event:"arenaEvent"},({payload})=>arenaOnEvent(payload));
+  activeChannel.on("broadcast",{event:"xoMove"},({payload})=>{if(id==="xo"&&payload.from!==playerId){miniState=payload.state;miniRender()}});
+  activeChannel.on("broadcast",{event:"xoReset"},({payload})=>{if(id==="xo"&&payload.from!==playerId){miniState={board:Array(9).fill(""),turn:1,winner:null};miniRender()}});
+  activeChannel.on("broadcast",{event:"rpsPick"},({payload})=>{if(id==="rps"&&payload.from!==playerId){miniPicks[payload.slot]=payload.pick;miniRender()}});
+  activeChannel.on("broadcast",{event:"rpsReset"},({payload})=>{if(id==="rps"&&payload.from!==playerId){miniPicks={};miniRender()}});
+  activeChannel.on("broadcast",{event:"speedCount"},({payload})=>{if(id==="speed"&&payload.from!==playerId){miniTapCounts[payload.slot]=payload.count;if(payload.count>=20)miniWinner=payload.slot;miniRender()}});
+  activeChannel.on("broadcast",{event:"speedReset"},({payload})=>{if(id==="speed"&&payload.from!==playerId){miniTapCounts={1:0,2:0};miniWinner=null;miniRender()}});
+  activeChannel.on("broadcast",{event:"penaltyPick"},({payload})=>{if(id==="penalty"&&payload.from!==playerId)penaltyReceivePick(payload)});
+  activeChannel.on("broadcast",{event:"penaltyState"},({payload})=>{if(id==="penalty"&&payload.from!==playerId&&payload.penalty){penaltyState=payload.penalty;miniRender()}});
+  activeChannel.on("broadcast",{event:"penaltyReset"},({payload})=>{if(id==="penalty"&&payload.from!==playerId){penaltyState={round:0,goals:{1:0,2:0},picks:{},history:[],winner:null};miniRender()}});
+  activeChannel.on("broadcast",{event:"duelPick"},({payload})=>{if(id===payload.game&&payload.from!==playerId){duelState.picks[payload.slot]=payload.choice;if(slot===1)duelResolve();miniRender()}});
+  activeChannel.on("broadcast",{event:"duelState"},({payload})=>{if(id===payload.game&&payload.from!==playerId&&payload.duel){duelState=payload.duel;miniRender()}});
+  activeChannel.on("broadcast",{event:"duelReset"},({payload})=>{if(id===payload.game&&payload.from!==playerId){duelState={game:id,round:0,score:{1:0,2:0},hp:{1:id==="sword"?100:3,2:id==="sword"?100:3},picks:{},log:[],winner:null};miniRender()}});
+  activeChannel.on("presence",{event:"sync"},()=>{if(miniChannel!==activeChannel)return;const peers=Object.values(activeChannel.presenceState()).flat().filter(p=>p.id!==playerId);miniRemoteOnline=peers.length>0;if(peers[0]?.name)remote.name=peers[0].name;miniSetStatus(miniRemoteOnline?"اتصل الشريكان — يلا نلعب!":"الغرفة جاهزة — بانتظار دخول الشريك");miniRender()});
+  try{
+    await new Promise((resolve,reject)=>{
+      let settled=false;const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);fn(value)};
+      const timer=setTimeout(()=>finish(reject,new Error("انتهت مهلة الاتصال بغرفة اللعبة. تأكد أن الشريك دخل اللعبة نفسها ثم حاول مجدداً.")),12000);
+      activeChannel.subscribe(async status=>{
+        if(settled||miniChannel!==activeChannel)return;
+        if(status==="SUBSCRIBED"){try{await activeChannel.track({id:playerId,name:playerName,slot});miniRemoteOnline=Object.values(activeChannel.presenceState()).flat().some(p=>p.id!==playerId);miniSetStatus(miniRemoteOnline?"اتصل الشريكان — يلا نلعب!":"الغرفة جاهزة — بانتظار دخول الشريك");miniSend("miniHello",{});miniRender();finish(resolve,true)}catch(err){finish(reject,err)}}
+        else if(["CHANNEL_ERROR","TIMED_OUT","CLOSED"].includes(status))finish(reject,new Error("تعذر الاتصال المباشر باللعبة ("+status+")"));
+      });
+    });
+  }catch(err){miniRemoteOnline=false;miniSetStatus("تعذر الاتصال: "+(err?.message||"خطأ غير معروف")+" — ارجع وحاول مرة ثانية");console.error("mini game channel failed",err);if(miniChannel===activeChannel){miniChannel=null;try{await db.removeChannel(activeChannel)}catch{}}}
 }
 function miniWinnerLine(board){const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const line of lines){const [a,b,c]=line;if(board[a]&&board[a]===board[b]&&board[a]===board[c])return line}return []}
 function miniWinnerCheck(board){const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const line of lines){const [a,b,c]=line;if(board[a]&&board[a]===board[b]&&board[a]===board[c])return board[a]}return board.every(Boolean)?"draw":null}
 document.querySelectorAll("[data-minigame]").forEach(el=>el.addEventListener("click",()=>miniOpenGame(el.dataset.minigame)));
 const gamesBtn=$("gamesBtn");if(gamesBtn)gamesBtn.addEventListener("click",miniOpenHub);$("gamesPreviewBtn").addEventListener("click",miniOpenHub);$("gamesHubClose").addEventListener("click",miniCloseHub);
-$("miniGameBack").addEventListener("click",()=>{$("miniGameScreen").classList.remove("show");$("liveArena").classList.remove("active");cancelAnimationFrame(arenaRAF);miniOpenHub()});
+$("miniGameBack").addEventListener("click",async()=>{$("miniGameScreen").classList.remove("show");$("liveArena").classList.remove("active");cancelAnimationFrame(arenaRAF);arenaState=null;arenaMove={up:false,down:false,left:false,right:false};miniRemoteOnline=false;miniGameId="";if(miniChannel){const previous=miniChannel;miniChannel=null;try{await db.removeChannel(previous)}catch(err){console.warn("تعذر إغلاق قناة اللعبة",err)}}miniOpenHub()});
 document.querySelectorAll("[data-xo]").forEach(el=>el.addEventListener("click",()=>{if(miniGameId!=="xo"||miniState.turn!==slot||miniState.winner)return;const board=miniState.board.slice(),i=Number(el.dataset.xo);if(board[i])return;board[i]=slot===1?"X":"O";miniState={board,turn:slot===1?2:1,winner:miniWinnerCheck(board)};miniRender();miniSend("xoMove",{state:miniState})}));
 $("xoReset").addEventListener("click",()=>{miniState={board:Array(9).fill(""),turn:1,winner:null};miniRender();miniSend("xoReset",{})});
 document.querySelectorAll("[data-rps]").forEach(el=>el.addEventListener("click",()=>{if(miniGameId!=="rps"||miniPicks[slot])return;miniPicks[slot]=el.dataset.rps;miniRender();miniSend("rpsPick",{slot,pick:el.dataset.rps})}));
@@ -953,6 +972,19 @@ $("penaltyReset").addEventListener("click",()=>{penaltyState={round:0,goals:{1:0
     }catch(err){notify("فشل فتح الغرفة: "+(err&&err.message?err.message:String(err)));}
     finally{enter.dataset.busy="0";enter.disabled=false;enter.textContent="🚪 دخول الغرفة المشتركة";}
   };
+})();
+
+/* Wire live-arena buttons to actual movement and actions. */
+(function bindArenaControls(){
+ document.querySelectorAll("#liveArena [data-move]").forEach(button=>{
+  const direction=button.dataset.move;let pressed=false;
+  const stop=event=>{if(!pressed)return;pressed=false;if(event)event.preventDefault();arenaMoveSet(direction,false)};
+  button.addEventListener("pointerdown",event=>{if(!$("liveArena").classList.contains("active")||!arenaState)return;event.preventDefault();pressed=true;arenaMoveSet(direction,true);try{button.setPointerCapture(event.pointerId)}catch{}});
+  button.addEventListener("pointerup",stop);button.addEventListener("pointercancel",stop);button.addEventListener("lostpointercapture",stop);
+  button.addEventListener("contextmenu",event=>event.preventDefault());
+ });
+ document.querySelectorAll("#liveArena [data-act]").forEach(button=>button.addEventListener("click",event=>{event.preventDefault();if(!$("liveArena").classList.contains("active")||!arenaState)return;arenaAction(button.dataset.act)}));
+ window.addEventListener("blur",()=>document.querySelectorAll("#liveArena [data-move]").forEach(button=>button.dispatchEvent(new Event("pointercancel"))));
 })();
 </script>
 </body></html>
