@@ -141,6 +141,24 @@ body.gamesOnly .topbar{z-index:65}
 #lobby .giftLine{font-size:19px!important;color:#f1d39b!important}
 #lobby .giftPanel>p:not(.giftLine){font-size:13px}
 #lobby .tiny{font-size:11px!important}
+
+/* Animated opening screen: make the new games identity visible before joining */
+#lobby{background:radial-gradient(ellipse at 50% 12%,#35564be8 0%,#142b2beF 48%,#07131beF 100%)!important;animation:lobbyGlow 8s ease-in-out infinite alternate}
+#lobby .panel{animation:lobbyEnter .75s cubic-bezier(.18,.8,.25,1) both, panelFloat 6s ease-in-out 1s infinite}
+#lobby .sigil{animation:sigilPulse 2.8s ease-in-out infinite;filter:drop-shadow(0 0 16px #e8c78b66)}
+#lobby h1{animation:titleShine 4s ease-in-out infinite alternate}
+#lobby .roleChoice{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;animation:roleFloat 3.8s ease-in-out infinite;touch-action:manipulation}
+#lobby .roleChoice:nth-child(2){animation-delay:-1.4s}
+#lobby .roleChoice:active{transform:scale(.94) translateY(3px);box-shadow:0 2px 8px #0008}
+#lobby #createBtn{animation:buttonBreathe 2.2s ease-in-out infinite;transition:transform .2s,filter .2s,box-shadow .2s;touch-action:manipulation}
+#lobby #createBtn:active{transform:scale(.96);filter:brightness(1.2)}
+@keyframes lobbyGlow{from{background-position:0% 0%;filter:saturate(.9)}to{background-position:100% 100%;filter:saturate(1.2)}}
+@keyframes lobbyEnter{from{opacity:0;transform:translateY(28px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes panelFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes sigilPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.12);opacity:1}}
+@keyframes titleShine{from{text-shadow:0 0 4px #e8c78b22}to{text-shadow:0 0 20px #e8c78b99}}
+@keyframes roleFloat{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@keyframes buttonBreathe{0%,100%{box-shadow:0 5px 16px #0004,0 0 0 0 #e8c78b00}50%{box-shadow:0 8px 24px #0007,0 0 0 5px #e8c78b22}}
 </style>
 </head>
 <body class="raceReady">
