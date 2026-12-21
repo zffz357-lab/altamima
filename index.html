@@ -150,7 +150,8 @@ body.gamesOnly .topbar{z-index:65}
 #lobby .roleChoice{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;animation:roleFloat 3.8s ease-in-out infinite;touch-action:manipulation}
 #lobby .roleChoice:nth-child(2){animation-delay:-1.4s}
 #lobby .roleChoice:active{transform:scale(.94) translateY(3px);box-shadow:0 2px 8px #0008}
- #lobby .gamesPreviewBtn{width:100%;margin:8px 0 14px;padding:12px;border:1px solid #e8c78b88;border-radius:13px;background:linear-gradient(135deg,#d9bd80,#a77b49);color:#172127;font-weight:900;touch-action:manipulation}\n#lobby #createBtn{animation:buttonBreathe 2.2s ease-in-out infinite;transition:transform .2s,filter .2s,box-shadow .2s;touch-action:manipulation}
+ #lobby .gamesPreviewBtn{width:100%;margin:8px 0 14px;padding:12px;border:1px solid #e8c78b88;border-radius:13px;background:linear-gradient(135deg,#d9bd80,#a77b49);color:#172127;font-weight:900;touch-action:manipulation}
+#lobby #createBtn{animation:buttonBreathe 2.2s ease-in-out infinite;transition:transform .2s,filter .2s,box-shadow .2s;touch-action:manipulation}
 #lobby #createBtn:active{transform:scale(.96);filter:brightness(1.2)}
 @keyframes lobbyGlow{from{background-position:0% 0%;filter:saturate(.9)}to{background-position:100% 100%;filter:saturate(1.2)}}
 @keyframes lobbyEnter{from{opacity:0;transform:translateY(28px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -209,7 +210,7 @@ const SUPABASE_KEY="sb_publishable_43JkrQrBCYvX1mD36hXutw_xtX1ld3X";
 const $=id=>document.getElementById(id);
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let roomCode="",roomId="",playerId="",playerName="",slot=0,channel=null,connected=false,chatOpen=false,soundOn=false,selectedCharacter="";
-let roomAttempt=0;
+let roomAttempt=0;let pendingMiniGame="";
 let campaign={level:1,step:0,solved:[],notes:[],items:[],prank:0};let lastCheckpointSave=0; let activeRiddle=null;let hintLocalVote=false,hintRemoteVote=false,resetLocalVote=false,resetRemoteVote=false;let audioCtx=null,lastFootstep=0,chatBubbleTimer=null;
 let mapTrailMe=[],mapTrailRemote=[],remoteSnapshots=[];let remote={x:1180,y:690,targetX:1180,targetY:690,name:"اللاعب الثاني",online:false},me={x:900,y:690,targetX:900,targetY:690,walk:0},progress={runes:[],gate:false},lastSend=0,lastFrameTime=0,selected=[],worldW=1900,worldH=1250,camera={x:0,y:0},nearby=null,solo=false;
 let objects=[
@@ -244,7 +245,7 @@ async function enterRoom(code="",isCreate=false,isRestore=false){
   hideOverlay("lobby");
   hideOverlay("waiting");
   document.body.classList.add("gamesOnly");
-  miniOpenHub();
+  if(pendingMiniGame){const nextGame=pendingMiniGame;pendingMiniGame="";await miniOpenGame(nextGame)}else miniOpenHub();
  }catch(e){toast("ما زبط الاتصال: "+(e.message||"تحقق من الكود وحاول مرة ثانية"));console.error(e)}
 }
 async function connectChannel(){
@@ -825,7 +826,7 @@ function arenaOnEvent(p){
  if(p.kind==="sword"){const attacker=arenaState.players[p.slot];attacker.attackUntil=now+390;attacker.face=p.face||attacker.face;if(slot===1)arenaResolveMelee(p.slot)}
 }
 async function miniOpenGame(id){
- if(!playerId){toast("اختار شخصيتك أولاً");return}
+ if(!playerId){pendingMiniGame=id;miniCloseHub();$("lobby").classList.remove("hidden");toast("اختار فادي أو سندس ثم ادخل الغرفة، ورح تفتح اللعبة المختارة مباشرة");$("roleFadi").focus();return}
  miniCloseHub();miniGameId=id;$("liveArena").classList.remove("active");miniState={board:Array(9).fill(""),turn:1,winner:null};miniPicks={};miniTapCounts={1:0,2:0};miniWinner=null;
  $("miniGameTitle").textContent=miniNames[id];$("miniRoomName").textContent=miniNames[id]+" · غرفة "+miniRoomLabel(id);
  ["xo","rps","speed","penalty","sniper","sword","paintball"].forEach(x=>$(x+"View").style.display=x===id?"block":"none");
