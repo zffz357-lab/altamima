@@ -827,7 +827,25 @@ function arenaOnEvent(p){
 }
 async function miniOpenGame(id){
   if(!miniNames[id]){toast("اللعبة المطلوبة غير موجودة");return}
-  if(!playerId){pendingMiniGame=id;miniCloseHub();$("lobby").classList.remove("hidden");toast("اختار فادي أو سندس ثم ادخل الغرفة، ورح تفتح اللعبة المختارة مباشرة");$("roleFadi").focus();return}
+  /* Mini-games have their own fixed rooms; do not force entry into the old main room. */
+  if(!selectedCharacter){
+    pendingMiniGame=id;
+    miniCloseHub();
+    $("lobby").classList.remove("hidden");
+    toast("اختار فادي أو سندس، ورح تفتح اللعبة مباشرة");
+    return;
+  }
+  if(!playerId){
+    playerName=selectedCharacter;
+    slot=selectedCharacter==="فادي"?1:2;
+    const identityKey="fadi-sondos-mini-player-"+(slot===1?"fadi":"sondos");
+    try{
+      playerId=localStorage.getItem(identityKey)||"mini-"+(slot===1?"fadi":"sondos")+"-"+(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2));
+      localStorage.setItem(identityKey,playerId);
+    }catch(err){
+      playerId="mini-"+(slot===1?"fadi":"sondos")+"-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+    }
+  }
   miniCloseHub();cancelAnimationFrame(arenaRAF);arenaState=null;miniRemoteOnline=false;
   if(miniChannel){const previous=miniChannel;miniChannel=null;try{await db.removeChannel(previous)}catch(err){console.warn("تعذر إغلاق قناة اللعبة السابقة",err)}}
   miniGameId=id;miniState={board:Array(9).fill(""),turn:1,winner:null};miniPicks={};miniTapCounts={1:0,2:0};miniWinner=null;
@@ -950,6 +968,11 @@ $("penaltyReset").addEventListener("click",()=>{penaltyState={round:0,goals:{1:0
       var f=document.getElementById("roleFadi"),g=document.getElementById("roleSondos");
       if(f)f.classList.toggle("selected",name==="فادي");
       if(g)g.classList.toggle("selected",name==="سندس");
+      if(typeof pendingMiniGame!=="undefined"&&pendingMiniGame){
+        var gameToOpen=pendingMiniGame;
+        pendingMiniGame="";
+        Promise.resolve().then(function(){return miniOpenGame(gameToOpen)}).catch(function(err){notify("تعذر فتح اللعبة: "+(err.message||err));});
+      }
     }catch(err){notify("تعذر اختيار الشخصية: "+(err.message||err));}
   }
   var lobby=document.getElementById("lobby");
