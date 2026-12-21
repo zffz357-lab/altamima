@@ -228,7 +228,11 @@ async function enterRoom(code="",isCreate=false,isRestore=false){
  if(!selectedCharacter){toast("اختار أولاً: فادي أو سندس");return;} playerName=selectedCharacter;
  try{
   const saved=localStorage.getItem("mpid")||sessionStorage.getItem("mpid");
-  const result=await db.rpc("enter_open_game_room",{p_name:playerName,p_player_id:saved||null});
+  let rpcTimer;
+  const result=await Promise.race([
+   db.rpc("enter_open_game_room",{p_name:playerName,p_player_id:saved||null}),
+   new Promise((_,reject)=>{rpcTimer=setTimeout(()=>reject(new Error("الاتصال بالخادم تأخر أكثر من 15 ثانية. تحقق من الإنترنت ثم حاول مجدداً.")),15000)})
+  ]).finally(()=>clearTimeout(rpcTimer));
   if(attempt!==roomAttempt)return;
   if(result.error)throw result.error;
   const data=result.data;if(data.error)throw new Error(data.error);
@@ -236,9 +240,9 @@ async function enterRoom(code="",isCreate=false,isRestore=false){
   sessionStorage.setItem("mpid",playerId);sessionStorage.setItem("mpcode",roomCode);try{localStorage.setItem("mpid",playerId);localStorage.setItem("mpcode",roomCode);localStorage.setItem("mpname",playerName)}catch{}
   me.x=slot===1?790:1040;me.y=slot===1?660:740;me.targetX=me.x;me.targetY=me.y;restoreCheckpoint(false);
   $("roomTag").textContent=roomCode;
+  await connectChannel();
   hideOverlay("lobby");
   hideOverlay("waiting");
-  await connectChannel();
   document.body.classList.add("gamesOnly");
   miniOpenHub();
  }catch(e){toast("ما زبط الاتصال: "+(e.message||"تحقق من الكود وحاول مرة ثانية"));console.error(e)}
@@ -254,7 +258,21 @@ async function connectChannel(){
  channel.on("broadcast",{event:"prank"},({payload})=>{if(payload.id!==playerId&&(!payload.targetSlot||payload.targetSlot===slot)){const now=Date.now();remote.action=payload.action;remote.actionUntil=now+(payload.action==="splash"?2100:payload.action==="fart"?5600:1700);if(payload.action==="fart"){remote.gag="fart";remote.gagUntil=now+5600;remote.stumbleUntil=now+1900;}if(payload.action==="splash")remote.splashedUntil=now+2100;playSfx(payload.action);const msg={pan:"المقلاة وصلت لعندك! 🥘😂",splash:"انرشّيت مي! 💦",fart:"يا ساتر! الشريك ضرط عليك… وشّك اخضر وعم تتلوّب! 🤢💨",laugh:"عم يضحك بوجهك! 😂",point:"عم يأشّر عليك! 👉"};toast(msg[payload.action]||"الشريك عم يمزح معك!");draw();}});channel.on("broadcast",{event:"gag"},({payload})=>{const target=payload.slot===slot?me:remote;target.gag=payload.kind;target.gagUntil=Date.now()+5200;playSfx(payload.kind==="fart"?"laugh":"pan");draw();});
  channel.on("broadcast",{event:"start"},()=>{hideOverlay("waiting");toast("وصل شريكك! جاهزين للسباق 🏁")});
  channel.on("presence",{event:"sync"},()=>{const state=channel.presenceState();const others=Object.values(state).flat().filter(x=>x.id!==playerId);remote.online=others.length>0;if(others[0])remote.name=others[0].name;renderPlayers();if(remote.online){hideOverlay("waiting");$("raceStatus").textContent="الشريكان جاهزان";toast("وصل الشريك! اضغطوا ابدأ السباق 🏁") }});
- channel.subscribe(async status=>{if(status==="SUBSCRIBED"){connected=true;document.body.classList.add("raceReady");$("raceHud").style.display="block";$("raceControls").style.display="flex";$("raceStatus").textContent="بانتظار الشريك";await channel.track({id:playerId,name:playerName,slot});renderPlayers();if(slot===2){channel.send({type:"broadcast",event:"start",payload:{}});channel.send({type:"broadcast",event:"campaignRequest",payload:{id:playerId}});}}});
+ return await new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(new Error("الغرفة انفتحت لكن الاتصال المباشر تأخر. اضغط دخول مرة ثانية.")),12000);
+  channel.subscribe(async status=>{
+   if(status==="SUBSCRIBED"){
+    try{
+     connected=true;document.body.classList.add("raceReady");$("raceHud").style.display="block";$("raceControls").style.display="flex";$("raceStatus").textContent="بانتظار الشريك";
+     await channel.track({id:playerId,name:playerName,slot});renderPlayers();
+     if(slot===2){channel.send({type:"broadcast",event:"start",payload:{}});channel.send({type:"broadcast",event:"campaignRequest",payload:{id:playerId}});}
+     clearTimeout(timer);resolve();
+    }catch(err){clearTimeout(timer);reject(err);}
+   }else if(["CHANNEL_ERROR","TIMED_OUT","CLOSED"].includes(status)){
+    clearTimeout(timer);reject(new Error("تعذر الاتصال المباشر بالغرفة ("+status+")."));
+   }
+  });
+ });
 }
 function renderPlayers(){const list=$("players");list.innerHTML="";const a=document.createElement("span");a.className="chip";a.innerHTML='<i class="dot"></i>'+escapeHtml(playerName)+" · أنت";list.append(a);const b=document.createElement("span");b.className="chip";b.innerHTML='<i class="dot" style="background:'+(remote.online?"#65d5a0":"#77888a")+'"></i>'+escapeHtml(remote.name)+(remote.online?" · متصل":" · بانتظار");list.append(b)}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -933,8 +951,8 @@ $("penaltyReset").addEventListener("click",()=>{penaltyState={round:0,goals:{1:0
     enter.disabled=true;
     enter.textContent="⏳ عم نتصل بالغرفة…";
     try{
-      if(typeof window.enterRoom!=="function") throw new Error("تعذر تحميل وظيفة دخول الغرفة؛ حدّث الصفحة وحاول مجدداً");
-      await window.enterRoom("",false);
+      if(typeof enterRoom!=="function") throw new Error("وظيفة دخول الغرفة غير جاهزة؛ أعد تحميل الصفحة.");
+      await enterRoom("",false);
     }catch(err){
       if(typeof window.toast==="function") window.toast("تعذر الدخول: "+(err&&err.message?err.message:"خطأ غير معروف"));
     }finally{
