@@ -829,16 +829,13 @@ async function miniOpenGame(id){
   if(!miniNames[id]){toast("اللعبة المطلوبة غير موجودة");return}
   /* Mini-games have their own fixed rooms; do not force entry into the old main room. */
   selectedCharacter=selectedCharacter||window.selectedCharacter||$("nickname")?.value||(()=>{try{return localStorage.getItem("mpname")||""}catch{return ""}})();
-  if(selectedCharacter!=="فادي"&&selectedCharacter!=="سندس"){
-    pendingMiniGame=id;
-    miniCloseHub();
-    $("lobby").classList.remove("hidden");
-    toast("اختار فادي أو سندس، ورح تفتح اللعبة مباشرة");
-    return;
-  }
+  /* Never block a game-card tap by sending the player back to the lobby.
+     If no role was saved, start as Fadi; the other device can choose Sondos. */
+  if(selectedCharacter!=="فادي"&&selectedCharacter!=="سندس")selectedCharacter="فادي";
+  window.selectedCharacter=selectedCharacter;
+  slot=selectedCharacter==="فادي"?1:2;
+  if(!playerName)playerName=selectedCharacter;
   if(!playerId){
-    playerName=selectedCharacter;
-    slot=selectedCharacter==="فادي"?1:2;
     const identityKey="fadi-sondos-mini-player-"+(slot===1?"fadi":"sondos");
     try{
       playerId=localStorage.getItem(identityKey)||"mini-"+(slot===1?"fadi":"sondos")+"-"+(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2));
@@ -1019,6 +1016,42 @@ $("penaltyReset").addEventListener("click",()=>{penaltyState={round:0,goals:{1:0
  });
  document.querySelectorAll("#liveArena [data-act]").forEach(button=>button.addEventListener("click",event=>{event.preventDefault();if(!$("liveArena").classList.contains("active")||!arenaState)return;arenaAction(button.dataset.act)}));
  window.addEventListener("blur",()=>document.querySelectorAll("#liveArena [data-move]").forEach(button=>button.dispatchEvent(new Event("pointercancel"))));
+})();
+</script>
+
+<script>
+/* Last-resort game-card router: capture taps before any legacy handlers. */
+(function(){
+  if(window.__miniGameTapRouterInstalled)return;
+  window.__miniGameTapRouterInstalled=true;
+  document.addEventListener("click",function(event){
+    var path=typeof event.composedPath==="function"?event.composedPath():[];
+    var card=path.find(function(node){return node&&node.matches&&node.matches("button[data-minigame]")});
+    if(!card&&event.target&&event.target.closest)card=event.target.closest("button[data-minigame]");
+    if(!card)return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(event.stopImmediatePropagation)event.stopImmediatePropagation();
+    var gameId=card.getAttribute("data-minigame");
+    try{
+      var screen=document.getElementById("miniGameScreen");
+      var hub=document.getElementById("gamesHub");
+      if(hub)hub.classList.remove("show");
+      if(screen)screen.classList.add("show");
+      if(typeof miniOpenGame!=="function")throw new Error("وظيفة فتح الألعاب لم يتم تحميلها");
+      Promise.resolve(miniOpenGame(gameId)).catch(function(err){
+        console.error("mini game launch error",err);
+        var status=document.getElementById("miniStatus");
+        if(status)status.textContent="تعذر فتح اللعبة: "+(err&&err.message?err.message:"خطأ غير معروف");
+        if(screen)screen.classList.add("show");
+      });
+    }catch(err){
+      console.error("mini game tap router error",err);
+      var status=document.getElementById("miniStatus");
+      if(status)status.textContent="خطأ بفتح اللعبة: "+(err&&err.message?err.message:String(err));
+      if(screen)screen.classList.add("show");
+    }
+  },true);
 })();
 </script>
 </body></html>
