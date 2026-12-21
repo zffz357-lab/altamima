@@ -914,52 +914,44 @@ $("penaltyReset").addEventListener("click",()=>{penaltyState={round:0,goals:{1:0
 
 
 <script>
-/* Reliable character selection: bind independently of the legacy lobby handlers. */
+/* Robust lobby input: delegate taps at document level and surface every failure. */
 (function(){
-  function chooseCharacter(name){
-    selectedCharacter=name;
-    window.selectedCharacter=name;
-    var nickname=document.getElementById("nickname");
-    var fadi=document.getElementById("roleFadi");
-    var sondos=document.getElementById("roleSondos");
-    if(nickname) nickname.value=name;
-    if(fadi) fadi.classList.toggle("selected",name==="فادي");
-    if(sondos) sondos.classList.toggle("selected",name==="سندس");
-    var enter=document.getElementById("createBtn");
-    if(enter) enter.textContent="🚪 دخول الغرفة المشتركة";
+  function notify(message){
+    var t=document.getElementById("toast");
+    if(t){t.textContent=message;t.classList.add("show");}
+    else alert(message);
   }
-  var fadi=document.getElementById("roleFadi");
-  var sondos=document.getElementById("roleSondos");
-  if(fadi) fadi.addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();chooseCharacter("فادي");},true);
-  if(sondos) sondos.addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();chooseCharacter("سندس");},true);
-  [fadi,sondos].forEach(function(btn){if(btn){btn.style.pointerEvents="auto";btn.style.position="relative";btn.style.zIndex="5";}});
-  var choices=document.querySelector(".roleChoices");
-  if(choices){choices.style.pointerEvents="auto";choices.style.position="relative";choices.style.zIndex="5";}
-
-  /* Keep room entry alive even if an earlier legacy initializer fails. */
-  var enter=document.getElementById("createBtn");
-  if(enter) enter.addEventListener("click",async function(e){
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    var name=(document.getElementById("nickname")||{}).value||window.selectedCharacter||"";
-    if(name!=="فادي"&&name!=="سندس"){
-      if(typeof window.toast==="function") window.toast("اختار شخصيتك أولاً: أنا شاب أو أنا بنت");
-      return;
-    }
-    selectedCharacter=name;
-    window.selectedCharacter=name;
-    enter.disabled=true;
-    enter.textContent="⏳ عم نتصل بالغرفة…";
+  function choose(name){
     try{
-      if(typeof enterRoom!=="function") throw new Error("وظيفة دخول الغرفة غير جاهزة؛ أعد تحميل الصفحة.");
+      selectedCharacter=name;
+      window.selectedCharacter=name;
+      var n=document.getElementById("nickname");
+      if(n)n.value=name;
+      var f=document.getElementById("roleFadi"),g=document.getElementById("roleSondos");
+      if(f)f.classList.toggle("selected",name==="فادي");
+      if(g)g.classList.toggle("selected",name==="سندس");
+    }catch(err){notify("تعذر اختيار الشخصية: "+(err.message||err));}
+  }
+  var lobby=document.getElementById("lobby");
+  var fadi=document.getElementById("roleFadi"),sondos=document.getElementById("roleSondos"),enter=document.getElementById("createBtn");
+  [lobby,fadi,sondos,enter].forEach(function(el){
+    if(el){el.style.setProperty("pointer-events","auto","important");el.style.setProperty("position","relative","important");el.style.setProperty("z-index","9999","important");}
+  });
+  if(fadi)fadi.onclick=function(e){e.preventDefault();choose("فادي");};
+  if(sondos)sondos.onclick=function(e){e.preventDefault();choose("سندس");};
+  if(enter)enter.onclick=async function(e){
+    e.preventDefault();
+    var name=(document.getElementById("nickname")||{}).value||window.selectedCharacter||"";
+    if(name!=="فادي"&&name!=="سندس"){notify("اختار أولاً: أنا شاب أو أنا بنت");return;}
+    choose(name);
+    if(enter.dataset.busy==="1")return;
+    enter.dataset.busy="1";enter.disabled=true;enter.textContent="⏳ عم نفتح الغرفة…";
+    try{
+      if(typeof enterRoom!=="function")throw new Error("تعذر تحميل وظيفة دخول الغرفة. أعد تحميل الصفحة.");
       await enterRoom("",false);
-    }catch(err){
-      if(typeof window.toast==="function") window.toast("تعذر الدخول: "+(err&&err.message?err.message:"خطأ غير معروف"));
-    }finally{
-      enter.disabled=false;
-      enter.textContent="🚪 دخول الغرفة المشتركة";
-    }
-  },true);
+    }catch(err){notify("فشل فتح الغرفة: "+(err&&err.message?err.message:String(err)));}
+    finally{enter.dataset.busy="0";enter.disabled=false;enter.textContent="🚪 دخول الغرفة المشتركة";}
+  };
 })();
 </script>
 </body></html>
