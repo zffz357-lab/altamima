@@ -150,7 +150,7 @@ body.gamesOnly .topbar{z-index:65}
 #lobby .roleChoice{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;animation:roleFloat 3.8s ease-in-out infinite;touch-action:manipulation}
 #lobby .roleChoice:nth-child(2){animation-delay:-1.4s}
 #lobby .roleChoice:active{transform:scale(.94) translateY(3px);box-shadow:0 2px 8px #0008}
-#lobby #createBtn{animation:buttonBreathe 2.2s ease-in-out infinite;transition:transform .2s,filter .2s,box-shadow .2s;touch-action:manipulation}
+ #lobby .gamesPreviewBtn{width:100%;margin:8px 0 14px;padding:12px;border:1px solid #e8c78b88;border-radius:13px;background:linear-gradient(135deg,#d9bd80,#a77b49);color:#172127;font-weight:900;touch-action:manipulation}\n#lobby #createBtn{animation:buttonBreathe 2.2s ease-in-out infinite;transition:transform .2s,filter .2s,box-shadow .2s;touch-action:manipulation}
 #lobby #createBtn:active{transform:scale(.96);filter:brightness(1.2)}
 @keyframes lobbyGlow{from{background-position:0% 0%;filter:saturate(.9)}to{background-position:100% 100%;filter:saturate(1.2)}}
 @keyframes lobbyEnter{from{opacity:0;transform:translateY(28px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -167,7 +167,7 @@ body.gamesOnly .topbar{z-index:65}
 </style>
 </head>
 <body class="raceReady">
-<div class="overlay" id="lobby"><div class="panel giftPanel"><div class="sigil">♡</div><div class="giftTag">لعبة خاصة · إهداء بمحبة</div><h1>ألعاب ومغامرات فادي وسندس</h1><p class="giftLine">مركز ألعابنا الثنائية ❤️</p><p>اختار شخصيتك أولاً، وبعد الدخول رح تفتح قائمة الألعاب. اختاروا اللعبة اللي بتحبوها وابدؤوا التحدي سوا.</p><div class="roleTitle">مين رح يلعب معنا؟ اختار شخصيتك</div><div class="roleChoices"><button type="button" class="roleChoice" id="roleFadi"><span class="roleEmoji">🧑🏻</span><b>أنا شاب</b><small>فادي</small></button><button type="button" class="roleChoice" id="roleSondos"><span class="roleEmoji">👩🏻</span><b>أنا بنت</b><small>سندس</small></button></div><input id="nickname" maxlength="18" placeholder="اسم الشخصية داخل اللعبة" value="" readonly><button class="primary" id="createBtn">🚪 دخول الغرفة المشتركة</button><p class="tiny">كل لعبة إلها غرفة ثابتة خاصة فيها. ما في أكواد غرف ولا خطوات دعوة؛ اختاروا شخصياتكم وادخلوا مركز الألعاب.</p></div></div>
+<div class="overlay" id="lobby"><div class="panel giftPanel"><div class="sigil">♡</div><div class="giftTag">لعبة خاصة · إهداء بمحبة</div><h1>ألعاب ومغامرات فادي وسندس</h1><p class="giftLine">مركز ألعابنا الثنائية ❤️</p><p>استعرض الألعاب أولاً، ثم اختار شخصيتك وادخل الغرفة المشتركة حتى تلعبوا سوا.</p><button type="button" class="gamesPreviewBtn" id="gamesPreviewBtn">🎮 استعراض الألعاب الموجودة</button><div class="roleTitle">مين رح يلعب معنا؟ اختار شخصيتك</div><div class="roleChoices"><button type="button" class="roleChoice" id="roleFadi"><span class="roleEmoji">🧑🏻</span><b>أنا شاب</b><small>فادي</small></button><button type="button" class="roleChoice" id="roleSondos"><span class="roleEmoji">👩🏻</span><b>أنا بنت</b><small>سندس</small></button></div><input id="nickname" maxlength="18" placeholder="اسم الشخصية داخل اللعبة" value="" readonly><button class="primary" id="createBtn">🚪 دخول الغرفة المشتركة</button><p class="tiny">كل لعبة إلها غرفة ثابتة خاصة فيها. ما في أكواد غرف ولا خطوات دعوة؛ اختاروا شخصياتكم وادخلوا مركز الألعاب.</p></div></div>
 <div id="stage"><div id="raceFinish"><div class="finishCard"><div style="font-size:48px">🏁🏆</div><h2 id="finishTitle">وصلت للنهاية!</h2><p id="finishText">أحسنت! جهّز حالك للتحدي التالي.</p><div class="finishActions"><button id="raceEndVote" class="alt">🤝 طلب إنهاء الجولة والعودة</button><button id="raceReplay">↻ جاهز لإعادة السباق</button><button id="raceNextMap" class="alt">🌍 الانتقال إلى خريطة أخرى</button></div></div></div><div id="raceHud"><strong>🏁 ألعاب ومغامرات فادي وسندس</strong><div id="raceStats"><span id="raceMe">أنت: 0 م</span><span id="raceThem">الشريك: 0 م</span><span id="raceStatus">جاهزين؟</span></div></div><div id="raceControls"><div id="raceHint">يمين: ركض<br>يسار: قفز</div><button id="raceGo">🏁 ابدأ السباق</button><button id="raceJump">⬆️ نط<small>قفزة فوق الحاجز</small></button><button id="racePad">🏃 ركض<small>اضغط باستمرار للركض</small></button><button id="raceEndRequest">إنهاء الجولة</button></div>
 <canvas id="world"></canvas><div class="vignette"></div>
 <div id="celebrate"><div class="partyCard"><div class="partyEmoji" id="partyEmoji">✨🎉✨</div><div class="partyDuo" id="partyDuo">🕺💃</div><div class="partyTitle" id="partyTitle">أحلى ثنائي!</div><div class="partySub" id="partySub">خلصتوا المرحلة سوا</div><button class="partyClose" id="partyClose">يلا عالمرحلة الجاية</button></div></div><div class="topbar"><div class="brand"><b>ألعاب ومغامرات فادي وسندس <span style="color:#d8b879">✦</span></b><small>مغامرات وألعاب ثنائية</small></div><div class="topright"><div class="roomtag" id="roomTag">بدون غرفة</div><button class="iconbtn" id="gamesBtn" title="الألعاب الثنائية">🎮 ألعابنا</button><button class="iconbtn" id="soundBtn" title="الصوت">♫</button></div></div>
@@ -697,7 +697,7 @@ let duelState={game:"",round:0,score:{1:0,2:0},hp:{1:100,2:100},picks:{},log:[],
 function miniRoomLabel(id){return "ثابتة"}
 function miniSend(event,payload){if(miniChannel)miniChannel.send({type:"broadcast",event,payload:{...payload,from:playerId,game:miniGameId}})}
 function miniSetStatus(t){$("miniStatus").textContent=t}
-function miniOpenHub(){if(!playerId){toast("اختار شخصيتك أولاً");return}$("gamesHub").classList.add("show")}
+function miniOpenHub(){$("gamesHub").classList.add("show")}
 function miniCloseHub(){$("gamesHub").classList.remove("show")}
 function miniRender(){
  if(miniGameId==="xo"){
@@ -824,7 +824,7 @@ function arenaOnEvent(p){
  if(p.kind==="reset")arenaInit(miniGameId);
  if(p.kind==="sword"){const attacker=arenaState.players[p.slot];attacker.attackUntil=now+390;attacker.face=p.face||attacker.face;if(slot===1)arenaResolveMelee(p.slot)}
 }
-function miniOpenGame(id){
+async function miniOpenGame(id){
  if(!playerId){toast("اختار شخصيتك أولاً");return}
  miniCloseHub();miniGameId=id;$("liveArena").classList.remove("active");miniState={board:Array(9).fill(""),turn:1,winner:null};miniPicks={};miniTapCounts={1:0,2:0};miniWinner=null;
  $("miniGameTitle").textContent=miniNames[id];$("miniRoomName").textContent=miniNames[id]+" · غرفة "+miniRoomLabel(id);
@@ -853,7 +853,7 @@ function miniOpenGame(id){
 function miniWinnerLine(board){const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const line of lines){const [a,b,c]=line;if(board[a]&&board[a]===board[b]&&board[a]===board[c])return line}return []}
 function miniWinnerCheck(board){const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const line of lines){const [a,b,c]=line;if(board[a]&&board[a]===board[b]&&board[a]===board[c])return board[a]}return board.every(Boolean)?"draw":null}
 document.querySelectorAll("[data-minigame]").forEach(el=>el.addEventListener("click",()=>miniOpenGame(el.dataset.minigame)));
-$("gamesBtn").addEventListener("click",miniOpenHub);$("gamesHubClose").addEventListener("click",miniCloseHub);
+const gamesBtn=$("gamesBtn");if(gamesBtn)gamesBtn.addEventListener("click",miniOpenHub);$("gamesPreviewBtn").addEventListener("click",miniOpenHub);$("gamesHubClose").addEventListener("click",miniCloseHub);
 $("miniGameBack").addEventListener("click",()=>{$("miniGameScreen").classList.remove("show");$("liveArena").classList.remove("active");cancelAnimationFrame(arenaRAF);miniOpenHub()});
 document.querySelectorAll("[data-xo]").forEach(el=>el.addEventListener("click",()=>{if(miniGameId!=="xo"||miniState.turn!==slot||miniState.winner)return;const board=miniState.board.slice(),i=Number(el.dataset.xo);if(board[i])return;board[i]=slot===1?"X":"O";miniState={board,turn:slot===1?2:1,winner:miniWinnerCheck(board)};miniRender();miniSend("xoMove",{state:miniState})}));
 $("xoReset").addEventListener("click",()=>{miniState={board:Array(9).fill(""),turn:1,winner:null};miniRender();miniSend("xoReset",{})});
