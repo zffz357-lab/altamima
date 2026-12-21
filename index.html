@@ -894,4 +894,28 @@ $("penaltyReset").addEventListener("click",()=>{penaltyState={round:0,goals:{1:0
 
 </script>
 
+
+<script>
+/* Reliable character selection: bind independently of the legacy lobby handlers. */
+(function(){
+  function chooseCharacter(name){
+    window.selectedCharacter=name;
+    var nickname=document.getElementById("nickname");
+    var fadi=document.getElementById("roleFadi");
+    var sondos=document.getElementById("roleSondos");
+    if(nickname) nickname.value=name;
+    if(fadi) fadi.classList.toggle("selected",name==="فادي");
+    if(sondos) sondos.classList.toggle("selected",name==="سندس");
+    var enter=document.getElementById("createBtn");
+    if(enter) enter.textContent="🚪 دخول الغرفة المشتركة";
+  }
+  var fadi=document.getElementById("roleFadi");
+  var sondos=document.getElementById("roleSondos");
+  if(fadi) fadi.addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();chooseCharacter("فادي");},true);
+  if(sondos) sondos.addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();chooseCharacter("سندس");},true);
+  [fadi,sondos].forEach(function(btn){if(btn){btn.style.pointerEvents="auto";btn.style.position="relative";btn.style.zIndex="5";}});
+  var choices=document.querySelector(".roleChoices");
+  if(choices){choices.style.pointerEvents="auto";choices.style.position="relative";choices.style.zIndex="5";}
+})();
+</script>
 </body></html>
