@@ -899,6 +899,7 @@ $("penaltyReset").addEventListener("click",()=>{penaltyState={round:0,goals:{1:0
 /* Reliable character selection: bind independently of the legacy lobby handlers. */
 (function(){
   function chooseCharacter(name){
+    selectedCharacter=name;
     window.selectedCharacter=name;
     var nickname=document.getElementById("nickname");
     var fadi=document.getElementById("roleFadi");
