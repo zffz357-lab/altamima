@@ -841,7 +841,7 @@ async function miniOpenGame(id){
     if(id==="xo")miniSend("miniState",{state:miniState});if(id==="rps")miniSend("miniState",{picks:miniPicks});
     if(id==="speed")miniSend("miniState",{counts:miniTapCounts,winner:miniWinner});if(id==="penalty")miniSend("miniState",{penalty:penaltyState});
     if(["sniper","sword","paintball"].includes(id))miniSend("miniState",{duel:duelState});
-    if(arenaDefs[id]&&arenaState)miniSend("arenaEvent",{kind:"snapshot",slot:0,game:id,state:arenaState});
+    if(arenaDefs[id]&&arenaState&&slot===1)miniSend("arenaEvent",{kind:"snapshot",slot:1,game:id,state:arenaState});
   }});
   activeChannel.on("broadcast",{event:"miniState"},({payload})=>miniHandleState(payload));
   activeChannel.on("broadcast",{event:"arenaEvent"},({payload})=>arenaOnEvent(payload));
