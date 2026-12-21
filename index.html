@@ -86,7 +86,7 @@ body.raceStarting #raceControls{display:flex!important}body.raceStarting #raceGo
 
 /* Two-player mini games hub */
 #gamesBtn{border:1px solid #e8c78b88;background:linear-gradient(135deg,#d9bd80,#a77b49);color:#172127;font-weight:900;padding:0 12px;width:auto;font-size:12px}
-#gamesHub,#miniGameScreen{display:none;position:fixed;z-index:60;inset:0;background:linear-gradient(145deg,#09151df2,#132a2af5);backdrop-filter:blur(16px);padding:16px;overflow:auto;place-items:center}
+#gamesHub,#miniGameScreen{display:none;position:fixed;z-index:10000;inset:0;background:linear-gradient(145deg,#09151df2,#132a2af5);backdrop-filter:blur(16px);padding:16px;overflow:auto;place-items:center}
 #gamesHub.show,#miniGameScreen.show{display:grid}
 .gamesWrap{width:min(820px,100%);max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #d9bd8066;border-radius:26px;padding:20px;background:radial-gradient(ellipse at 12% 0%,#45605a 0%,transparent 42%),linear-gradient(145deg,#1d3435,#101d27);box-shadow:0 24px 80px #000c;animation:hubArrive .55s cubic-bezier(.2,.8,.2,1) both}
 @keyframes hubArrive{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -985,9 +985,17 @@ $("penaltyReset").addEventListener("click",()=>{penaltyState={round:0,goals:{1:0
   }
   var lobby=document.getElementById("lobby");
   var fadi=document.getElementById("roleFadi"),sondos=document.getElementById("roleSondos"),enter=document.getElementById("createBtn");
-  [lobby,fadi,sondos,enter].forEach(function(el){
-    if(el){el.style.setProperty("pointer-events","auto","important");el.style.setProperty("position","relative","important");el.style.setProperty("z-index","9999","important");}
+  /* Never raise the full-screen lobby overlay above the games hub.
+     When hidden, .overlay.hidden must keep pointer-events:none so taps pass through. */
+  [fadi,sondos,enter].forEach(function(el){
+    if(el){el.style.setProperty("pointer-events","auto","important");el.style.setProperty("position","relative","important");el.style.setProperty("z-index","2","important");}
   });
+  if(lobby){
+    lobby.style.removeProperty("position");
+    lobby.style.removeProperty("z-index");
+    if(lobby.classList.contains("hidden"))lobby.style.setProperty("pointer-events","none","important");
+    else lobby.style.removeProperty("pointer-events");
+  }
   if(fadi)fadi.onclick=function(e){e.preventDefault();choose("فادي");};
   if(sondos)sondos.onclick=function(e){e.preventDefault();choose("سندس");};
   if(enter)enter.onclick=async function(e){
