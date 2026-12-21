@@ -828,7 +828,8 @@ function arenaOnEvent(p){
 async function miniOpenGame(id){
   if(!miniNames[id]){toast("اللعبة المطلوبة غير موجودة");return}
   /* Mini-games have their own fixed rooms; do not force entry into the old main room. */
-  if(!selectedCharacter){
+  selectedCharacter=selectedCharacter||window.selectedCharacter||$("nickname")?.value||(()=>{try{return localStorage.getItem("mpname")||""}catch{return ""}})();
+  if(selectedCharacter!=="فادي"&&selectedCharacter!=="سندس"){
     pendingMiniGame=id;
     miniCloseHub();
     $("lobby").classList.remove("hidden");
@@ -890,7 +891,17 @@ async function miniOpenGame(id){
 }
 function miniWinnerLine(board){const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const line of lines){const [a,b,c]=line;if(board[a]&&board[a]===board[b]&&board[a]===board[c])return line}return []}
 function miniWinnerCheck(board){const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const line of lines){const [a,b,c]=line;if(board[a]&&board[a]===board[b]&&board[a]===board[c])return board[a]}return board.every(Boolean)?"draw":null}
-document.querySelectorAll("[data-minigame]").forEach(el=>el.addEventListener("click",()=>miniOpenGame(el.dataset.minigame)));
+/* Capture card taps at the hub itself so nested icons/text always open the selected game. */
+$("gamesHub").addEventListener("click",function(event){
+ const card=event.target.closest("button[data-minigame]");
+ if(!card||!this.contains(card))return;
+ event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+ const gameId=card.dataset.minigame;
+ Promise.resolve().then(()=>miniOpenGame(gameId)).catch(err=>{
+  console.error("تعذر فتح اللعبة",err);
+  toast("تعذر فتح اللعبة: "+(err?.message||"خطأ غير متوقع"));
+ });
+},true);
 const gamesBtn=$("gamesBtn");if(gamesBtn)gamesBtn.addEventListener("click",miniOpenHub);$("gamesPreviewBtn").addEventListener("click",miniOpenHub);$("gamesHubClose").addEventListener("click",miniCloseHub);
 $("miniGameBack").addEventListener("click",async()=>{$("miniGameScreen").classList.remove("show");$("liveArena").classList.remove("active");cancelAnimationFrame(arenaRAF);arenaState=null;arenaMove={up:false,down:false,left:false,right:false};miniRemoteOnline=false;miniGameId="";if(miniChannel){const previous=miniChannel;miniChannel=null;try{await db.removeChannel(previous)}catch(err){console.warn("تعذر إغلاق قناة اللعبة",err)}}miniOpenHub()});
 document.querySelectorAll("[data-xo]").forEach(el=>el.addEventListener("click",()=>{if(miniGameId!=="xo"||miniState.turn!==slot||miniState.winner)return;const board=miniState.board.slice(),i=Number(el.dataset.xo);if(board[i])return;board[i]=slot===1?"X":"O";miniState={board,turn:slot===1?2:1,winner:miniWinnerCheck(board)};miniRender();miniSend("xoMove",{state:miniState})}));
